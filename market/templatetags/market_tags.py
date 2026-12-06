@@ -26,3 +26,14 @@ def is_new(p):
 @register.filter
 def pct(value, total):
     return int(100 * (value or 0) / total) if total else 0
+
+
+@register.filter
+def mul(value, n):
+    return (value or 0) * (n or 0)
+
+
+@register.filter
+def monthly_of(total):
+    import math
+    return math.ceil((total or 0) / 12 / 100) * 100

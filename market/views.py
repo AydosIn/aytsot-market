@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .models import Category, Order, Product, Seller, new_token
-from .services import analytics, notify_order
+from .services import analytics
 
 
 ATTR_UZ = {
@@ -76,21 +76,6 @@ def product(request, pk):
     })
 
 
-@require_POST
-def buy(request, pk):
-    p = get_object_or_404(Product, pk=pk, status=Product.ACTIVE)
-    qty = max(1, min(int(request.POST.get("qty", 1) or 1), 10))
-    if p.stock < qty:
-        messages.error(request, "Kechirasiz, omborda yetarli mahsulot yo'q.")
-        return redirect("product", pk=pk)
-    p.stock -= qty
-    p.save(update_fields=["stock", "updated_at"])
-    order = Order.place(p, qty, buyer_name=request.POST.get("name", "").strip() or "Xaridor")
-    notify_order(order, request)
-    messages.success(request, f"Buyurtma #{order.id} qabul qilindi! Sotuvchiga xabar yuborildi.")
-    return redirect("product", pk=pk)
-
-
 def latest(request):
     """Polled by the storefront to show new products live."""
     return JsonResponse({"latest_id": _latest_id()})
@@ -101,6 +86,45 @@ def latest(request):
 def _current_seller(request):
     sid = request.session.get("seller_id")
     return Seller.objects.filter(id=sid).first() if sid else None
+
+
+SELLER_TABS = ["home", "products", "orders", "analytics", "connect"]
+
+
+def _seller_action(request, s):
+    """POST actions inside the cabinet. Returns the tab to go back to."""
+    action = request.POST.get("action")
+    tab = request.POST.get("tab", "home")
+    if action == "regenerate":
+        s.api_token = new_token()
+        s.save(update_fields=["api_token"])
+        messages.success(request, "Yangi API kalit yaratildi. Eskisi endi ishlamaydi.")
+    elif action in ("update_product", "remove_product"):
+        p = s.products.filter(pk=request.POST.get("pk")).first()
+        if not p:
+            messages.error(request, "Mahsulot topilmadi.")
+        elif action == "remove_product":
+            p.status = Product.REMOVED
+            p.save(update_fields=["status", "updated_at"])
+            messages.success(request, f"«{p.title_uz}» sotuvdan olindi.")
+        else:
+            try:
+                p.price = max(1000, int(request.POST.get("price", p.price)))
+                p.stock = max(0, int(request.POST.get("stock", p.stock)))
+            except ValueError:
+                messages.error(request, "Narx va qoldiq son bo'lishi kerak.")
+                return tab
+            if request.POST.get("status") in (Product.ACTIVE, Product.DRAFT):
+                p.status = request.POST["status"]
+            p.save(update_fields=["price", "stock", "status", "updated_at"])
+            messages.success(request, f"«{p.title_uz}» saqlandi.")
+    elif action == "order_status":
+        o = s.orders.filter(pk=request.POST.get("pk")).first()
+        if o and request.POST.get("status") in dict(Order.STATUSES):
+            o.status = request.POST["status"]
+            o.save(update_fields=["status"])
+            messages.success(request, f"Buyurtma #{o.id} holati yangilandi.")
+    return tab
 
 
 def seller(request):
@@ -119,27 +143,37 @@ def seller(request):
                 return redirect("seller")
             s = Seller.objects.create(name=request.POST.get("name", "").strip() or shop,
                                       shop_name=shop, phone=request.POST.get("phone", "").strip())
-        elif action == "regenerate" and s:
-            s.api_token = new_token()
-            s.save(update_fields=["api_token"])
-            messages.success(request, "Yangi API kalit yaratildi. Eskisi endi ishlamaydi.")
         elif action == "logout":
             request.session.pop("seller_id", None)
             return redirect("seller")
+        elif s:
+            tab = _seller_action(request, s)
+            return redirect(f"/seller/?tab={tab}")
         if s:
             request.session["seller_id"] = s.id
         return redirect("seller")
 
     if not s:
-        return render(request, "market/seller_login.html")
-    stats = analytics(s, "week")
+        return render(request, "market/seller_login.html", {"nocats": True})
+
+    tab = request.GET.get("tab", "home")
+    tab = tab if tab in SELLER_TABS else "home"
+    period = request.GET.get("period", "week")
+    period = period if period in ("day", "week", "month") else "week"
+    stats = analytics(s, period if tab == "analytics" else "week")
+    ctx = {"s": s, "tab": tab, "period": period, "stats": stats,
+           "max_day": max([d["revenue"] for d in stats["by_day"]] + [1]), "nocats": True}
     prods = s.products.exclude(status=Product.REMOVED).select_related("category").annotate(
         sold=Sum("orders__quantity", filter=~Q(orders__status=Order.RETURNED)))
-    return render(request, "market/seller.html", {
-        "s": s, "stats": stats, "products": prods,
-        "orders": s.orders.select_related("product")[:8],
-        "max_day": max([d["revenue"] for d in stats["by_day"]] + [1]),
-    })
+    if tab in ("home", "products"):
+        ctx["products"] = prods
+    if tab in ("home", "orders"):
+        ctx["orders"] = s.orders.select_related("product", "buyer")[: 8 if tab == "home" else 100]
+    if tab == "analytics":
+        from .services import similar
+        ctx["prices"] = [(p, similar(category=p.category, q=p.title_uz, price=p.price, exclude_seller=s))
+                         for p in prods if p.status == Product.ACTIVE]
+    return render(request, "market/seller.html", ctx)
 
 
 def credits(request):

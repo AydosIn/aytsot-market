@@ -3,14 +3,24 @@ from django.contrib import admin
 from django.urls import path, re_path
 from django.views.static import serve
 
-from market import api, views
+from market import api, shop, views
 
 urlpatterns = [
     # Storefront
     path("", views.home, name="home"),
     path("c/<slug:slug>/", views.category, name="category"),
     path("p/<int:pk>/", views.product, name="product"),
-    path("p/<int:pk>/buy/", views.buy, name="buy"),
+    path("katalog/", shop.catalog, name="catalog"),
+    path("savat/", shop.cart_page, name="cart"),
+    path("savat/add/<int:pk>/", shop.cart_add, name="cart_add"),
+    path("savat/update/<int:pk>/", shop.cart_update, name="cart_update"),
+    path("saralangan/", shop.favorites, name="favorites"),
+    path("saralangan/<int:pk>/", shop.fav_toggle, name="fav_toggle"),
+    path("kirish/", shop.login, name="login"),
+    path("chiqish/", shop.logout, name="logout"),
+    path("rasmiylashtirish/", shop.checkout, name="checkout"),
+    path("buyurtma/<str:code>/", shop.order_done, name="order_done"),
+    path("buyurtmalarim/", shop.my_orders, name="my_orders"),
     path("latest.json", views.latest, name="latest"),
     path("seller/", views.seller, name="seller"),
     path("credits/", views.credits, name="credits"),

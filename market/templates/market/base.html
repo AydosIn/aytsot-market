@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf_token }}">
 <title>{% block title %}{{ MARKET_NAME }}: onlayn do'kon{% endblock %}</title>
 <style>
   :root {
@@ -45,6 +46,9 @@
   .hicon { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 4px; font-weight: 500; color: var(--ink); }
   .hicon:hover { background: var(--gray); }
   .hicon svg { width: 22px; height: 22px; }
+  .hicon { position: relative; }
+  .badge { position: absolute; top: -2px; left: 22px; border: 2px solid #fff; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+  .badge[hidden] { display: none; }
 
   /* categories row */
   nav.cats .wrap { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; padding: 4px 24px 14px; }
@@ -62,7 +66,8 @@
   .card .img { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--gray); }
   .card .img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
   .card:hover .img img { transform: scale(1.03); }
-  .card .like { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink); }
+  .card .like { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink); border: 0; background: none; cursor: pointer; padding: 0; }
+  .card .like.on { color: var(--primary); } .card .like.on svg { fill: var(--primary); }
   .card .like svg { width: 22px; height: 22px; filter: drop-shadow(0 0 2px rgba(255,255,255,.9)); }
   .card .tag { position: absolute; left: 8px; bottom: 8px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
   .card .tag.sale { background: var(--red); }
@@ -74,7 +79,8 @@
   .card .bottom { display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto; padding-top: 8px; gap: 6px; }
   .old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
   .price { font-size: 15px; font-weight: 600; }
-  .cart-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); background: #fff; flex: none; }
+  .cart-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); background: #fff; flex: none; cursor: pointer; padding: 0; }
+  .cart-btn.added { background: var(--primary); border-color: var(--primary); color: #fff !important; }
   .cart-btn svg { width: 18px; height: 18px; }
   .card:hover .cart-btn { border-color: var(--primary); color: var(--primary); }
   .card.flash { animation: flash 1.4s ease 3; }
@@ -108,28 +114,29 @@
   <span class="sp"></span>
   <a class="seller-link" href="/seller/">Sotuvchi bo'lish</a>
   <span>Savol-javob</span>
-  <span>Buyurtmalarim</span>
+  <a href="/buyurtmalarim/">Buyurtmalarim</a>
   <span>O'zbekcha</span>
 </div></div>
 <header class="main"><div class="wrap">
   <a class="logo" href="/"><span class="mark"><i></i></span>{{ MARKET_NAME }}</a>
-  <a class="catalog-btn" href="/"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Katalog</a>
+  <a class="catalog-btn" href="/katalog/"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Katalog</a>
   <form class="search" action="/" method="get">
     <input name="q" value="{{ q|default:'' }}" placeholder="Mahsulotlar va turkumlar izlash">
     <button aria-label="Qidirish"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
   </form>
   <div class="hicons">
-    <a class="hicon" href="/seller/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>Kirish</span></a>
-    <a class="hicon" href="/"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span>Saralangan</span></a>
-    <a class="hicon" href="/"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Savat</span></a>
+    {% if buyer %}<a class="hicon" href="/buyurtmalarim/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>{{ buyer.name|default:"Profil"|truncatechars:14 }}</span></a>
+    {% else %}<a class="hicon" href="/kirish/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>Kirish</span></a>{% endif %}
+    <a class="hicon" href="/saralangan/"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span>Saralangan</span><b class="badge" id="fav-count" {% if not fav_ids %}hidden{% endif %}>{{ fav_ids|length }}</b></a>
+    <a class="hicon" href="/savat/"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Savat</span><b class="badge" id="cart-count" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</b></a>
   </div>
 </div></header>
-{% block catsnav %}
+{% block catsnav %}{% if not nocats %}
 <nav class="cats"><div class="wrap">
   <a class="hot" href="/"><span>%</span>Chegirmalar</a>
   {% for c in nav_categories %}<a href="/c/{{ c.slug }}/" {% if current.id == c.id %}class="on"{% endif %}>{{ c.name_uz }}</a>{% endfor %}
 </div></nav>
-{% endblock %}
+{% endif %}{% endblock %}
 <main class="wrap">
   {% for m in messages %}<div class="notice {{ m.tags }}">{{ m }}</div>{% endfor %}
   {% block content %}{% endblock %}
@@ -143,6 +150,34 @@
   </div>
   <div class="legal">{{ MARKET_NAME }} is a demo marketplace built for the Ayt-Sot hackathon pitch and is not affiliated with any real marketplace. Shops and products are sample data. Sample photos: Openverse (Creative Commons), see /credits/.</div>
 </div></footer>
+<script>
+  // Cart and favourite buttons on product cards: work without leaving the page.
+  const CSRF = document.querySelector('meta[name="csrf"]').content;
+  function toast(text) {
+    document.querySelectorAll(".toast").forEach(t => t.remove());
+    const t = document.createElement("div"); t.className = "toast"; t.innerHTML = "<i></i>" + text;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+  }
+  async function post(url) {
+    const r = await fetch(url, { method: "POST", headers: { "X-CSRFToken": CSRF, "X-Requested-With": "fetch" } });
+    return r.json();
+  }
+  function setBadge(id, n) { const b = document.getElementById(id); b.textContent = n; b.hidden = !n; }
+  document.addEventListener("click", async (e) => {
+    const cart = e.target.closest("[data-cart]"), fav = e.target.closest("[data-fav]");
+    if (!cart && !fav) return;
+    e.preventDefault(); e.stopPropagation();
+    if (cart) {
+      const d = await post(`/savat/add/${cart.dataset.cart}/`);
+      setBadge("cart-count", d.cart_count); cart.classList.add("added");
+      toast("Savatga qo'shildi · <a href='/savat/' style='text-decoration:underline'>Savatga o'tish</a>");
+    } else {
+      const d = await post(`/saralangan/${fav.dataset.fav}/`);
+      fav.classList.toggle("on", d.on); setBadge("fav-count", d.count);
+      toast(d.on ? "Saralanganlarga qo'shildi" : "Saralanganlardan olindi");
+    }
+  });
+</script>
 {% block script %}{% endblock %}
 </body>
 </html>

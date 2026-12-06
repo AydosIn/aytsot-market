@@ -58,7 +58,7 @@
       <dt>Yetkazib berish:</dt><dd>1 kun, bepul</dd>
       {% for k, v in attrs|slice:":2" %}<dt>{{ k }}:</dt><dd>{{ v }}</dd>{% endfor %}
     </dl>
-    <form method="post" action="/p/{{ p.id }}/buy/">{% csrf_token %}
+    <form method="post" action="/savat/add/{{ p.id }}/">{% csrf_token %}<input type="hidden" name="next" value="/p/{{ p.id }}/">
       <div class="lbl muted" style="font-size:13px;margin-bottom:8px">Miqdori:</div>
       <div class="qty">
         <div class="stepper"><button type="button" onclick="step(-1)">−</button><input id="qty" name="qty" value="1" inputmode="numeric"><button type="button" onclick="step(1)">+</button></div>
@@ -69,8 +69,8 @@
         <div class="row"><span class="big">{{ p.price|som }} so'm</span>{% if p.old_price %}<span class="old" style="font-size:15px">{{ p.old_price|som }} so'm</span><span class="off">−{{ p.discount }}%</span>{% endif %}</div>
         <div class="install"><b>{{ p.monthly|som }} so'm/oyiga</b><span>12 oyga muddatli to'lov</span></div>
         <div class="actions">
-          <button class="btn" {% if not p.stock %}disabled style="opacity:.5"{% endif %}>Savatga qo'shish</button>
-          <button class="btn soft" {% if not p.stock %}disabled style="opacity:.5"{% endif %}>Tugmani 1 bosishda xarid</button>
+          <button class="btn" name="then" value="cart" {% if not p.stock %}disabled style="opacity:.5"{% endif %}>Savatga qo'shish</button>
+          <button class="btn soft" name="then" value="checkout" {% if not p.stock %}disabled style="opacity:.5"{% endif %}>Tugmani 1 bosishda xarid</button>
         </div>
         <div class="bought"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>{{ p.sold_count }} kishi sotib oldi</div>
       </div>

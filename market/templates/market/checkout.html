@@ -1,0 +1,43 @@
+{% extends "market/base.html" %}{% load market_tags %}
+{% block title %}Rasmiylashtirish: {{ MARKET_NAME }}{% endblock %}
+{% block style %}{% include "market/_shop_style.html" %}
+  h2.sec { font-size: 18px; margin: 0 0 14px; }
+  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .thumbs img { width: 56px; aspect-ratio: 3/4; object-fit: cover; border-radius: 8px; }
+{% endblock %}
+{% block content %}
+<h1 class="page-h">Buyurtmani rasmiylashtirish</h1>
+<form method="post" class="two">{% csrf_token %}
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="box">
+      <h2 class="sec">Qabul qiluvchi</h2>
+      <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>Ism</label><input name="name" value="{{ buyer.name }}" placeholder="Ismingiz"></div>
+        <div><label>Telefon</label><input value="{{ buyer.phone }}" disabled></div>
+      </div>
+    </div>
+    <div class="box">
+      <h2 class="sec">Topshirish punkti</h2>
+      {% for pt in points %}<label class="radio"><input type="radio" name="point" value="{{ pt }}" {% if forloop.first %}checked{% endif %}><span><b style="font-weight:500">{{ MARKET_NAME }} topshirish punkti</b><br><span class="muted">{{ pt }} · ertaga, bepul</span></span></label>{% endfor %}
+    </div>
+    <div class="box">
+      <h2 class="sec">To'lov usuli</h2>
+      <label class="radio"><input type="radio" name="pay" value="cash" checked><span>Qabul qilganda: naqd yoki karta orqali</span></label>
+      <label class="radio"><input type="radio" name="pay" value="install"><span>Muddatli to'lov: oyiga {{ t.total|monthly_of|som }} so'mdan</span></label>
+    </div>
+    <div class="box">
+      <h2 class="sec">Mahsulotlar ({{ t.count }})</h2>
+      <div class="thumbs">{% for i in items %}{% if i.p.photo %}<img src="{{ i.p.photo.url }}" alt="" title="{{ i.p.title_uz }} × {{ i.qty }}">{% endif %}{% endfor %}</div>
+    </div>
+  </div>
+  <div class="box sticky">
+    <div style="font-weight:600;font-size:16px">Sizning buyurtmangiz</div>
+    <div class="line"><span>Mahsulotlar ({{ t.count }})</span><span>{{ t.old_total|som }} so'm</span></div>
+    {% if t.saving %}<div class="line"><span>Chegirma</span><span class="green">−{{ t.saving|som }} so'm</span></div>{% endif %}
+    <div class="line"><span>Yetkazib berish</span><span class="green">Bepul</span></div>
+    <div class="line total"><span>Jami</span><span>{{ t.total|som }} so'm</span></div>
+    <button class="btn w100" style="margin-top:16px">Buyurtma berish</button>
+    <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">Demo: haqiqiy to'lov olinmaydi</p>
+  </div>
+</form>
+{% endblock %}
