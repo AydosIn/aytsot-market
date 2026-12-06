@@ -147,3 +147,26 @@ def credits(request):
     f = settings.BASE_DIR / "seed_images" / "credits.json"
     items = json.loads(f.read_text()) if f.exists() else []
     return render(request, "market/credits.html", {"items": items})
+
+
+def stored_file(request, name):
+    """Serve a photo kept in the database (see market/storage.py)."""
+    from django.http import HttpResponse
+
+    from .models import StoredFile
+    f = StoredFile.objects.filter(name=name).only("content", "content_type").first()
+    if not f:
+        raise Http404
+    resp = HttpResponse(bytes(f.content), content_type=f.content_type)
+    resp["Cache-Control"] = "public, max-age=31536000, immutable"  # names never get reused
+    return resp
+
+
+def demo_reset(request):
+    """Wipe and reload the sample data: /demo/reset/?key=<RESET_KEY>."""
+    from django.core.management import call_command
+    if not settings.RESET_KEY or request.GET.get("key") != settings.RESET_KEY:
+        raise Http404
+    call_command("seed")
+    messages.success(request, "Demo ma'lumotlari qayta yuklandi.")
+    return redirect("home")

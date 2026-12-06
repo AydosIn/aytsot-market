@@ -210,7 +210,7 @@ def _post(url, payload):
     try:
         req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                      headers={"Content-Type": "application/json"})
-        urllib.request.urlopen(req, timeout=5).read()
+        urllib.request.urlopen(req, timeout=4).read()
     except Exception as e:  # a demo must never crash because a webhook is down
         print(f"[notify] {url[:60]} failed: {e}")
 
@@ -231,4 +231,7 @@ def notify_order(order, request=None):
         jobs.append((f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage",
                      {"chat_id": seller.telegram_chat_id, "text": text}))
     for url, data in jobs:
-        threading.Thread(target=_post, args=(url, data), daemon=True).start()
+        if settings.ON_VERCEL:  # serverless: background threads die when the response is sent
+            _post(url, data)
+        else:
+            threading.Thread(target=_post, args=(url, data), daemon=True).start()

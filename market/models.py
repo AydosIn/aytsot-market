@@ -131,3 +131,14 @@ class Review(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class StoredFile(models.Model):
+    """Uploaded files kept in the database, so photos survive on serverless hosts (Vercel)."""
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=100, default="application/octet-stream")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name

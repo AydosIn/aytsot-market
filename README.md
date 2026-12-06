@@ -13,7 +13,16 @@ Demo tokens: `demo-bozor-token`, `demo-savdo-token`.
 Reset all data before the pitch: `.venv/bin/python manage.py seed` (add `MARKET_NAME=Savdo MARKET_SLUG=savdo` for the second one).
 Admin: `.venv/bin/python manage.py createsuperuser`, then `/admin/`.
 
-Env vars: `MARKET_NAME`, `MARKET_SLUG`, `MARKET_ACCENT`, `DEMO_TOKEN`, `TELEGRAM_BOT_TOKEN` (market sends order messages), `PUBLIC_URL`, `DEBUG`, `SECRET_KEY`.
+## Deploy on Vercel
+1. Import the repo in Vercel (it detects Django on its own).
+2. Project → **Storage** → **Create Database** → **Neon** (Postgres, free) → connect it to the project. This adds `DATABASE_URL`.
+3. Project → Settings → Environment Variables: add `SECRET_KEY` (any long random text) and, optionally, `RESET_KEY`.
+4. Redeploy. The first visit creates the tables and loads the sample data (takes a few seconds).
+
+Photos are stored in the database (`/files/...`), because Vercel has no lasting disk. Vercel limits a request to 4.5 MB, which is plenty for Telegram photos.
+Reset the demo data before the pitch: open `/demo/reset/?key=<RESET_KEY>`.
+
+Env vars: `DATABASE_URL` (or `POSTGRES_URL`), `RESET_KEY`, `MARKET_NAME`, `MARKET_SLUG`, `MARKET_ACCENT`, `DEMO_TOKEN`, `TELEGRAM_BOT_TOKEN` (market sends order messages), `PUBLIC_URL`, `DEBUG`, `SECRET_KEY`.
 
 ## Pages
 - `/` storefront: refreshes on its own when the bot adds a product, and highlights the new one

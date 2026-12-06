@@ -18,8 +18,13 @@ TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 # Optional: public base URL (https://...) used in links returned by the API.
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-secret-change-me-for-hackathon-demo")
-DEBUG = os.environ.get("DEBUG", "1") == "1"
+# Debug pages are on locally and off on Vercel (they would expose settings publicly).
+DEBUG = os.environ.get("DEBUG", "0" if ON_VERCEL else "1") == "1"
+# /demo/reset/?key=<RESET_KEY> wipes and reloads the sample data. Disabled when unset.
+RESET_KEY = os.environ.get("RESET_KEY", "")
 ALLOWED_HOSTS = ["*"]
 CSRF_TRUSTED_ORIGINS = [
     "https://*.up.railway.app",
@@ -27,6 +32,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.ngrok-free.app",
     "https://*.ngrok.app",
     "https://*.trycloudflare.com",
+    "https://*.vercel.app",
 ] + [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
@@ -44,6 +50,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "market.setup.EnsureDataMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -72,12 +79,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DB_PATH", str(BASE_DIR / f"db-{MARKET_SLUG}.sqlite3")),
+# Postgres when the host provides one (Vercel + Neon/Supabase set DATABASE_URL or
+# POSTGRES_URL); a local SQLite file otherwise.
+DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=0)}
+    # Neon/Supabase pooled URLs go through PgBouncer in transaction mode.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("DB_PATH", str(BASE_DIR / f"db-{MARKET_SLUG}.sqlite3")),
+        }
     }
-}
 
 AUTH_PASSWORD_VALIDATORS = []
 
@@ -89,13 +106,14 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Photos live in the database (see market/storage.py): works on Vercel too.
+    "default": {"BACKEND": "market.storage.DatabaseStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", str(BASE_DIR / f"media-{MARKET_SLUG}")))
-DATA_UPLOAD_MAX_MEMORY_SIZE = 15 * 1024 * 1024  # base64 photos can be large
+DATA_UPLOAD_MAX_MEMORY_SIZE = 15 * 1024 * 1024  # base64 photos can be large (Vercel caps requests at 4.5 MB)
 FILE_UPLOAD_MAX_MEMORY_SIZE = 15 * 1024 * 1024
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
