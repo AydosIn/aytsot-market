@@ -54,10 +54,12 @@ class MarketClient:
         return self._call("GET", "/categories")["categories"]
 
     # Products -----------------------------------------------------------
-    def create_product(self, photo_bytes=None, *, title_uz, category, price, title_ru="",
-                       description_uz="", description_ru="", attributes=None, stock=1, status="active"):
-        data = {"title_uz": title_uz, "title_ru": title_ru, "category": category, "price": price,
-                "description_uz": description_uz, "description_ru": description_ru,
+    def create_product(self, photo_bytes=None, *, title_uz, category, price, title_ru="", title_en="",
+                       description_uz="", description_ru="", description_en="", attributes=None, stock=1,
+                       status="active"):
+        """title_en / description_en are optional: English visitors see Uzbek when they are empty."""
+        data = {"title_uz": title_uz, "title_ru": title_ru, "title_en": title_en, "category": category, "price": price,
+                "description_uz": description_uz, "description_ru": description_ru, "description_en": description_en,
                 "attributes": json.dumps(attributes or {}, ensure_ascii=False), "stock": stock, "status": status}
         files = {"photo": ("photo.jpg", photo_bytes, "image/jpeg")} if photo_bytes else None
         return self._call("POST", "/products", data=data, files=files)
@@ -85,10 +87,10 @@ class MarketClient:
         return self._call("GET", "/orders", params=params)["orders"]
 
     def analytics(self, period="week"):
-        """period: day | week | month. Has ready text in summary_uz / summary_ru."""
+        """period: day | week | month. Has ready text in summary_uz / summary_ru / summary_en."""
         return self._call("GET", "/analytics", params={"period": period})
 
     def similar(self, product_id=None, category=None, q=None, price=None):
-        """Other sellers' prices. Has ready text in hint_uz / hint_ru."""
+        """Other sellers' prices. Has ready text in hint_uz / hint_ru / hint_en."""
         params = {k: v for k, v in {"product_id": product_id, "category": category, "q": q, "price": price}.items() if v}
         return self._call("GET", "/market/similar", params=params)

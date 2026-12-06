@@ -1,10 +1,10 @@
 {% load market_tags %}<!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ LANG }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf_token }}">
-<title>{% block title %}{{ MARKET_NAME }}: onlayn do'kon{% endblock %}</title>
+<title>{% block title %}{{ MARKET_NAME }}: {% t "onlayn do'kon" %}{% endblock %}</title>
 <style>
   :root {
     --primary: {{ MARKET_ACCENT }};
@@ -29,6 +29,10 @@
   .strip .sp { flex: 1; }
   .strip a:hover { color: var(--primary); }
   .strip .seller-link { color: var(--primary); font-weight: 500; }
+  .langs { display: flex; gap: 2px; background: #fff; border-radius: 8px; padding: 2px; }
+  .langs a { padding: 3px 8px; border-radius: 6px; color: var(--ink-2); }
+  .langs a.on { background: var(--primary); color: #fff; }
+  .langs a.on:hover { color: #fff; }
 
   /* header */
   header.main .wrap { display: flex; align-items: center; gap: 16px; height: 80px; }
@@ -103,38 +107,38 @@
   footer .legal { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 
   @media (max-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hicon span { display: none; } }
-  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; } .strip, .catalog-btn, .hicons { display: none; } .wrap { padding: 0 12px; } header.main .wrap { height: 64px; } .logo { font-size: 22px; margin-right: 0; } footer .cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; } .catalog-btn, .hicons { display: none; } .strip .wrap > :not(.langs) { display: none; } .strip .wrap { justify-content: flex-end; } .wrap { padding: 0 12px; } header.main .wrap { height: 64px; } .logo { font-size: 22px; margin-right: 0; } footer .cols { grid-template-columns: 1fr 1fr; } }
   {% block style %}{% endblock %}
 </style>
 </head>
 <body>
 <div class="strip"><div class="wrap">
-  <span class="city"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Shahar: <b>Toshkent</b></span>
-  <span>Topshirish punktlari</span>
+  <span class="city"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{% t "Shahar:" %} <b>{% t "Toshkent" %}</b></span>
+  <span>{% t "Topshirish punktlari" %}</span>
   <span class="sp"></span>
-  <a class="seller-link" href="/seller/">Sotuvchi bo'lish</a>
-  <span>Savol-javob</span>
-  <a href="/buyurtmalarim/">Buyurtmalarim</a>
-  <span>O'zbekcha</span>
+  <a class="seller-link" href="/seller/">{% t "Sotuvchi bo'lish" %}</a>
+  <span>{% t "Savol-javob" %}</span>
+  <a href="/buyurtmalarim/">{% t "Buyurtmalarim" %}</a>
+  <span class="langs">{% for code, label in LANGS %}<a href="/lang/{{ code }}/?next={{ request.get_full_path|urlencode }}" {% if code == LANG %}class="on"{% endif %}>{{ label }}</a>{% endfor %}</span>
 </div></div>
 <header class="main"><div class="wrap">
   <a class="logo" href="/"><span class="mark"><i></i></span>{{ MARKET_NAME }}</a>
-  <a class="catalog-btn" href="/katalog/"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Katalog</a>
+  <a class="catalog-btn" href="/katalog/"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>{% t "Katalog" %}</a>
   <form class="search" action="/" method="get">
-    <input name="q" value="{{ q|default:'' }}" placeholder="Mahsulotlar va turkumlar izlash">
-    <button aria-label="Qidirish"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+    <input name="q" value="{{ q|default:'' }}" placeholder="{% t "Mahsulotlar va turkumlar izlash" %}">
+    <button aria-label="{% t "Qidirish" %}"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
   </form>
   <div class="hicons">
-    {% if buyer %}<a class="hicon" href="/buyurtmalarim/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>{{ buyer.name|default:"Profil"|truncatechars:14 }}</span></a>
-    {% else %}<a class="hicon" href="/kirish/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>Kirish</span></a>{% endif %}
-    <a class="hicon" href="/saralangan/"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span>Saralangan</span><b class="badge" id="fav-count" {% if not fav_ids %}hidden{% endif %}>{{ fav_ids|length }}</b></a>
-    <a class="hicon" href="/savat/"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Savat</span><b class="badge" id="cart-count" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</b></a>
+    {% if buyer %}<a class="hicon" href="/buyurtmalarim/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>{% if buyer.name %}{{ buyer.name|truncatechars:14 }}{% else %}{% t "Profil" %}{% endif %}</span></a>
+    {% else %}<a class="hicon" href="/kirish/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>{% t "Kirish" %}</span></a>{% endif %}
+    <a class="hicon" href="/saralangan/"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span>{% t "Saralangan" %}</span><b class="badge" id="fav-count" {% if not fav_ids %}hidden{% endif %}>{{ fav_ids|length }}</b></a>
+    <a class="hicon" href="/savat/"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>{% t "Savat" %}</span><b class="badge" id="cart-count" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</b></a>
   </div>
 </div></header>
 {% block catsnav %}{% if not nocats %}
 <nav class="cats"><div class="wrap">
-  <a class="hot" href="/"><span>%</span>Chegirmalar</a>
-  {% for c in nav_categories %}<a href="/c/{{ c.slug }}/" {% if current.id == c.id %}class="on"{% endif %}>{{ c.name_uz }}</a>{% endfor %}
+  <a class="hot" href="/"><span>%</span>{% t "Chegirmalar" %}</a>
+  {% for c in nav_categories %}<a href="/c/{{ c.slug }}/" {% if current.id == c.id %}class="on"{% endif %}>{{ c.name }}</a>{% endfor %}
 </div></nav>
 {% endif %}{% endblock %}
 <main class="wrap">
@@ -143,12 +147,12 @@
 </main>
 <footer><div class="wrap">
   <div class="cols">
-    <div><h4>Biz haqimizda</h4><p>Topshirish punktlari</p><p>Vakansiyalar</p></div>
-    <div><h4>Foydalanuvchilarga</h4><p>Biz bilan bog'lanish</p><p>Savol-javob</p></div>
-    <div><h4>Tadbirkorlarga</h4><p><a href="/seller/">Sotuvchi bo'lish</a></p><p><a href="/seller/">Sotuvchi kabinetiga kirish</a></p></div>
-    <div><h4>Ilovani yuklab olish</h4><p>iOS · Android</p></div>
+    <div><h4>{% t "Biz haqimizda" %}</h4><p>{% t "Topshirish punktlari" %}</p><p>{% t "Vakansiyalar" %}</p></div>
+    <div><h4>{% t "Foydalanuvchilarga" %}</h4><p>{% t "Biz bilan bog'lanish" %}</p><p>{% t "Savol-javob" %}</p></div>
+    <div><h4>{% t "Tadbirkorlarga" %}</h4><p><a href="/seller/">{% t "Sotuvchi bo'lish" %}</a></p><p><a href="/seller/">{% t "Sotuvchi kabinetiga kirish" %}</a></p></div>
+    <div><h4>{% t "Ilovani yuklab olish" %}</h4><p>iOS · Android</p></div>
   </div>
-  <div class="legal">{{ MARKET_NAME }} is a demo marketplace built for the Ayt-Sot hackathon pitch and is not affiliated with any real marketplace. Shops and products are sample data. Sample photos: Openverse (Creative Commons), see /credits/.</div>
+  <div class="legal">{% t "footer:legal" market=MARKET_NAME %}</div>
 </div></footer>
 <script>
   // Cart and favourite buttons on product cards: work without leaving the page.
@@ -170,11 +174,11 @@
     if (cart) {
       const d = await post(`/savat/add/${cart.dataset.cart}/`);
       setBadge("cart-count", d.cart_count); cart.classList.add("added");
-      toast("Savatga qo'shildi · <a href='/savat/' style='text-decoration:underline'>Savatga o'tish</a>");
+      toast("{% t "Savatga qo'shildi" %} · <a href='/savat/' style='text-decoration:underline'>{% t "Savatga o'tish" %}</a>");
     } else {
       const d = await post(`/saralangan/${fav.dataset.fav}/`);
       fav.classList.toggle("on", d.on); setBadge("fav-count", d.count);
-      toast(d.on ? "Saralanganlarga qo'shildi" : "Saralanganlardan olindi");
+      toast(d.on ? "{% t "Saralanganlarga qo'shildi" %}" : "{% t "Saralanganlardan olindi" %}");
     }
   });
 </script>

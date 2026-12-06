@@ -16,6 +16,7 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from market.seed_en import CATEGORY_EN, TITLE_EN, demo_description, shop_description
 from market.models import Category, Order, Product, Review, Seller, StoredFile
 
 IMAGES = Path(settings.BASE_DIR) / "seed_images"  # seed_images/<key>/*.jpg
@@ -157,7 +158,8 @@ class Command(BaseCommand):
 
         cats = {}
         for i, (slug, uz, ru, icon, tint, fee, attrs) in enumerate(CATEGORIES):
-            cats[slug] = Category.objects.create(slug=slug, name_uz=uz, name_ru=ru, icon=icon, tint=tint,
+            cats[slug] = Category.objects.create(slug=slug, name_uz=uz, name_ru=ru, name_en=CATEGORY_EN[slug],
+                                                 icon=icon, tint=tint,
                                                  fee_percent=fee, attributes=attrs, position=i)
 
         orders, reviews = [], []
@@ -196,8 +198,10 @@ class Command(BaseCommand):
                     old = price * 100 // rng.choice([75, 80, 85, 90]) // 1000 * 1000 if rng.random() < 0.35 else None
                     p = Product(
                         seller=s, category=cats[slug], title_uz=title_uz, title_ru=title_ru,
-                        description_uz=f"{title_uz}. {shop} do'konidan. Sifatli mahsulot, O'zbekiston bo'ylab yetkazib berish.",
+                        title_en=TITLE_EN[title_uz],
+                        description_uz=shop_description(title_uz, shop)[0],
                         description_ru=f"{title_ru}. Магазин «{shop}». Доставка по всему Узбекистану.",
+                        description_en=shop_description(title_uz, shop)[1],
                         attributes=dict(attrs), price=price, old_price=old, stock=rng.randint(3, 40),
                         created_at=now - timedelta(days=rng.randint(20, 90), hours=rng.randint(0, 23)),
                     )
@@ -212,8 +216,10 @@ class Command(BaseCommand):
         for key, title_uz, title_ru, slug, price, old, attrs, w in DEMO_PRODUCTS:
             p = Product(
                 seller=demo, category=cats[slug], title_uz=title_uz, title_ru=title_ru,
-                description_uz=f"{title_uz}. Uyda, sifatli matodan tikilgan. Har bir o'lcham bor.",
+                title_en=TITLE_EN[title_uz],
+                description_uz=demo_description(title_uz)[0],
                 description_ru=f"{title_ru}. Пошито дома из качественной ткани. Есть все размеры.",
+                description_en=demo_description(title_uz)[1],
                 attributes=attrs, price=price, old_price=old, stock=rng.randint(4, 15),
                 created_at=now - timedelta(days=rng.randint(35, 60)),
             )

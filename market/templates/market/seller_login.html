@@ -1,5 +1,6 @@
 {% extends "market/base.html" %}
-{% block title %}Sotuvchi kabineti: {{ MARKET_NAME }}{% endblock %}
+{% load market_tags %}
+{% block title %}{% t "Sotuvchi kabineti" %}: {{ MARKET_NAME }}{% endblock %}
 {% block catsnav %}{% endblock %}
 {% block style %}
   body { background: var(--gray); } header.main { background: #fff; border-bottom: 1px solid var(--line); } footer { display: none; }
@@ -14,17 +15,17 @@
 {% endblock %}
 {% block content %}
 <div class="auth">
-  <h1>Sotuvchi kabineti</h1>
-  <p class="muted" style="margin:0">{{ MARKET_NAME }}da do'kon oching va uni Ayt-Sot botiga ulang</p>
+  <h1>{% t "Sotuvchi kabineti" %}</h1>
+  <p class="muted" style="margin:0">{% t "{market}da do'kon oching va uni Ayt-Sot botiga ulang" market=MARKET_NAME %}</p>
   <form method="post">{% csrf_token %}<input type="hidden" name="action" value="register">
-    <label>Do'kon nomi</label><input name="shop_name" required>
-    <label>Ismingiz</label><input name="name">
-    <label>Telefon raqam</label><input name="phone" placeholder="+998">
-    <button class="btn">Do'kon ochish</button>
+    <label>{% t "Do'kon nomi" %}</label><input name="shop_name" required>
+    <label>{% t "Ismingiz" %}</label><input name="name">
+    <label>{% t "Telefon raqam" %}</label><input name="phone" placeholder="+998">
+    <button class="btn">{% t "Do'kon ochish" %}</button>
   </form>
-  <div class="or">yoki</div>
+  <div class="or">{% t "yoki" %}</div>
   <form method="post">{% csrf_token %}<input type="hidden" name="action" value="demo">
-    <button class="btn soft">Demo sotuvchi sifatida kirish</button>
+    <button class="btn soft">{% t "Demo sotuvchi sifatida kirish" %}</button>
   </form>
 </div>
 {% endblock %}

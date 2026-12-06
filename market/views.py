@@ -6,6 +6,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from .i18n import t, t_value
 from .models import Category, Order, Product, Seller, new_token
 from .services import analytics
 
@@ -33,7 +34,8 @@ def home(request):
     ctx = {"q": q, "latest_id": _latest_id()}
     if q:
         ctx["products"] = _annotated(Product.objects.filter(
-            Q(title_uz__icontains=q) | Q(title_ru__icontains=q) | Q(description_uz__icontains=q)))[:60]
+            Q(title_uz__icontains=q) | Q(title_ru__icontains=q) | Q(title_en__icontains=q)
+            | Q(description_uz__icontains=q)))[:60]
         return render(request, "market/home.html", ctx)
 
     base = Product.objects.all()
@@ -42,9 +44,9 @@ def home(request):
         sold=Sum("orders__quantity", filter=~Q(orders__status=Order.RETURNED))
     ).order_by("-sold").values_list("id", flat=True)[:10])
     popular = sorted(_annotated(base.filter(id__in=pop_ids)), key=lambda p: pop_ids.index(p.id))
-    sections = [("Yangi mahsulotlar", None, newest), ("Ommabop", None, popular)]
+    sections = [(t("Yangi mahsulotlar"), None, newest), (t("Ommabop"), None, popular)]
     for cat in Category.objects.all()[:3]:
-        sections.append((cat.name_uz, cat.slug, list(_annotated(cat.products.all()).order_by("-created_at")[:10])))
+        sections.append((cat.name, cat.slug, list(_annotated(cat.products.all()).order_by("-created_at")[:10])))
     banner = [p for p in popular + newest if p.photo][:3]
     ctx.update(sections=sections, banner=banner, live=True)
     return render(request, "market/home.html", ctx)
@@ -72,7 +74,7 @@ def product(request, pk):
     return render(request, "market/product.html", {
         "p": p, "reviews": p.reviews.all()[:6], "related": related, "current": p.category,
         "avg": agg["a"], "reviews_n": agg["n"], "orders_n": p.orders.count(),
-        "attrs": [(ATTR_UZ.get(k, k.replace("_", " ").capitalize()), v) for k, v in (p.attributes or {}).items()],
+        "attrs": [(t(ATTR_UZ.get(k, k.replace("_", " ").capitalize())), t_value(v)) for k, v in (p.attributes or {}).items()],
     })
 
 
@@ -98,32 +100,32 @@ def _seller_action(request, s):
     if action == "regenerate":
         s.api_token = new_token()
         s.save(update_fields=["api_token"])
-        messages.success(request, "Yangi API kalit yaratildi. Eskisi endi ishlamaydi.")
+        messages.success(request, t("Yangi API kalit yaratildi. Eskisi endi ishlamaydi."))
     elif action in ("update_product", "remove_product"):
         p = s.products.filter(pk=request.POST.get("pk")).first()
         if not p:
-            messages.error(request, "Mahsulot topilmadi.")
+            messages.error(request, t("Mahsulot topilmadi."))
         elif action == "remove_product":
             p.status = Product.REMOVED
             p.save(update_fields=["status", "updated_at"])
-            messages.success(request, f"«{p.title_uz}» sotuvdan olindi.")
+            messages.success(request, t("«{title}» sotuvdan olindi.", title=p.title))
         else:
             try:
                 p.price = max(1000, int(request.POST.get("price", p.price)))
                 p.stock = max(0, int(request.POST.get("stock", p.stock)))
             except ValueError:
-                messages.error(request, "Narx va qoldiq son bo'lishi kerak.")
+                messages.error(request, t("Narx va qoldiq son bo'lishi kerak."))
                 return tab
             if request.POST.get("status") in (Product.ACTIVE, Product.DRAFT):
                 p.status = request.POST["status"]
             p.save(update_fields=["price", "stock", "status", "updated_at"])
-            messages.success(request, f"«{p.title_uz}» saqlandi.")
+            messages.success(request, t("«{title}» saqlandi.", title=p.title))
     elif action == "order_status":
         o = s.orders.filter(pk=request.POST.get("pk")).first()
         if o and request.POST.get("status") in dict(Order.STATUSES):
             o.status = request.POST["status"]
             o.save(update_fields=["status"])
-            messages.success(request, f"Buyurtma #{o.id} holati yangilandi.")
+            messages.success(request, t("Buyurtma #{id} holati yangilandi.", id=o.id))
     return tab
 
 
@@ -139,7 +141,7 @@ def seller(request):
         elif action == "register":
             shop = request.POST.get("shop_name", "").strip()
             if not shop:
-                messages.error(request, "Do'kon nomini kiriting.")
+                messages.error(request, t("Do'kon nomini kiriting."))
                 return redirect("seller")
             s = Seller.objects.create(name=request.POST.get("name", "").strip() or shop,
                                       shop_name=shop, phone=request.POST.get("phone", "").strip())
@@ -202,5 +204,5 @@ def demo_reset(request):
     if not settings.RESET_KEY or request.GET.get("key") != settings.RESET_KEY:
         raise Http404
     call_command("seed")
-    messages.success(request, "Demo ma'lumotlari qayta yuklandi.")
+    messages.success(request, t("Demo ma'lumotlari qayta yuklandi."))
     return redirect("home")
