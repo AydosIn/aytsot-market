@@ -1,0 +1,9 @@
+{% extends "market/base.html" %}
+{% block title %}Photo credits: {{ MARKET_NAME }}{% endblock %}
+{% block content %}
+<h1 class="section-title">Photo credits</h1>
+<p class="muted">Sample product photos come from Openverse. All are free to use (CC0 or CC licences that allow commercial use).</p>
+<ul style="line-height:1.9;padding-left:18px;margin-bottom:48px">
+{% for i in items %}<li>{{ i.title|default:"Untitled" }}{% if i.creator %} by {{ i.creator }}{% endif %}, {{ i.license|upper }}{% if i.license_version %} {{ i.license_version }}{% endif %}, via {{ i.source }}{% if i.landing %}: <a href="{{ i.landing }}" style="color:var(--primary)">source</a>{% endif %}</li>{% empty %}<li>No photo credits.</li>{% endfor %}
+</ul>
+{% endblock %}

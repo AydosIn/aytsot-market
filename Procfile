@@ -1,0 +1,1 @@
+web: python manage.py migrate --noinput && python manage.py collectstatic --noinput && (python manage.py shell -c "from market.models import Category; import sys; sys.exit(0 if Category.objects.exists() else 1)" || python manage.py seed) && gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 2
