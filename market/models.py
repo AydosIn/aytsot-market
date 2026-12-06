@@ -89,6 +89,16 @@ class Product(models.Model):
         return round(r, 1) if r else None
 
 
+class Buyer(models.Model):
+    """A shopper, logged in by phone number (demo: the code is shown on screen)."""
+    phone = models.CharField(max_length=20, unique=True)
+    name = models.CharField(max_length=80, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return self.name or self.phone
+
+
 class Order(models.Model):
     NEW, DELIVERED, RETURNED = "new", "delivered", "returned"
     STATUSES = [(NEW, "New"), (DELIVERED, "Delivered"), (RETURNED, "Returned")]
@@ -101,13 +111,16 @@ class Order(models.Model):
     fee = models.PositiveIntegerField(help_text="Marketplace commission, soums")
     status = models.CharField(max_length=10, choices=STATUSES, default=NEW)
     buyer_name = models.CharField(max_length=80, blank=True)
+    buyer = models.ForeignKey(Buyer, null=True, blank=True, on_delete=models.SET_NULL, related_name="orders")
+    checkout = models.CharField(max_length=12, blank=True, db_index=True, help_text="Groups the items of one checkout")
+    pickup_point = models.CharField(max_length=120, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ["-created_at"]
 
     @classmethod
-    def place(cls, product, quantity=1, buyer_name="", when=None, status=None):
+    def place(cls, product, quantity=1, buyer_name="", when=None, status=None, buyer=None, checkout="", pickup_point=""):
         total = product.price * quantity
         return cls.objects.create(
             product=product,
@@ -118,6 +131,9 @@ class Order(models.Model):
             fee=round(total * product.category.fee_percent / 100),
             status=status or cls.NEW,
             buyer_name=buyer_name,
+            buyer=buyer,
+            checkout=checkout,
+            pickup_point=pickup_point,
             created_at=when or timezone.now(),
         )
 

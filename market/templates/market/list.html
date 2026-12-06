@@ -1,0 +1,7 @@
+{% extends "market/base.html" %}
+{% block title %}{{ page_title }}: {{ MARKET_NAME }}{% endblock %}
+{% block content %}
+<h1 class="section-title">{{ page_title }}</h1>
+{% if products %}<div class="grid">{% for p in products %}{% include "market/_card.html" %}{% endfor %}</div>
+{% else %}<p class="muted" style="padding:24px 0 80px">{{ empty }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "market/base.html" %}
+{% block title %}Kirish: {{ MARKET_NAME }}{% endblock %}
+{% block style %}{% include "market/_shop_style.html" %}
+  .auth { max-width: 420px; margin: 48px auto 72px; }
+  .auth h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.3px; }
+  .democode { margin-top: 16px; background: var(--yellow); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .democode b { font-size: 20px; letter-spacing: 4px; margin-left: 6px; }
+{% endblock %}
+{% block content %}
+<div class="auth box">
+  {% if not pending %}
+    <h1>Telefon raqamni kiriting</h1>
+    <p class="muted" style="margin:0">Tasdiqlash kodini SMS orqali yuboramiz</p>
+    <form method="post" class="field">{% csrf_token %}<input type="hidden" name="step" value="phone"><input type="hidden" name="next" value="{{ next }}">
+      <label>Telefon raqam</label><input name="phone" placeholder="+998 90 123 45 67" inputmode="tel" autofocus required>
+      <button class="btn w100" style="margin-top:20px">Kodni olish</button>
+    </form>
+  {% else %}
+    <h1>Kodni kiriting</h1>
+    <p class="muted" style="margin:0">{{ pending.phone }} raqamiga kod yuborildi</p>
+    <div class="democode">Demo: SMS o'rniga kod shu yerda ko'rsatiladi <b>{{ pending.code }}</b></div>
+    <form method="post" class="field">{% csrf_token %}<input type="hidden" name="step" value="code"><input type="hidden" name="next" value="{{ next }}">
+      <label>SMS kod</label><input name="code" inputmode="numeric" maxlength="4" autofocus required>
+      <label>Ismingiz (ixtiyoriy)</label><input name="name" placeholder="Masalan: Aziza">
+      <button class="btn w100" style="margin-top:20px">Kirish</button>
+    </form>
+    <form method="post" style="text-align:center;margin-top:12px">{% csrf_token %}<input type="hidden" name="step" value="change"><input type="hidden" name="next" value="{{ next }}"><button class="link-btn">Raqamni o'zgartirish</button></form>
+  {% endif %}
+</div>
+{% endblock %}

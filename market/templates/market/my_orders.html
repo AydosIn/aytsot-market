@@ -1,0 +1,25 @@
+{% extends "market/base.html" %}{% load market_tags %}
+{% block title %}Buyurtmalarim: {{ MARKET_NAME }}{% endblock %}
+{% block style %}{% include "market/_shop_style.html" %}
+  .order { margin-bottom: 16px; }
+  .order .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .order .head b { font-size: 16px; }
+  .pill { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--gray); color: var(--ink-2); }
+  .pill.delivered { background: #e3f8ec; color: #0f6a3a; } .pill.new { background: #fff6d6; color: #8a5a00; } .pill.returned { background: #ffe8ee; color: #b3002e; }
+{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center">
+  <h1 class="page-h">Buyurtmalarim <small>{{ buyer.phone }}</small></h1>
+  <form method="post" action="/chiqish/">{% csrf_token %}<button class="btn line" style="height:40px">Chiqish</button></form>
+</div>
+{% for g in groups %}<div class="box order">
+  <div class="head"><div><b>Buyurtma {{ g.code }}</b><div class="muted" style="font-size:13px;margin-top:2px">{{ g.date|date:"d.m.Y H:i" }} · {{ g.point|default:"Topshirish punkti" }}</div></div><b>{{ g.total|som }} so'm</b></div>
+  {% for o in g.orders %}<div class="item">
+    <a href="/p/{{ o.product.id }}/">{% if o.product.photo %}<img src="{{ o.product.photo.url }}" alt="">{% else %}<span class="noimg"></span>{% endif %}</a>
+    <div><a class="t" href="/p/{{ o.product.id }}/">{{ o.product.title_uz }}</a><div class="s">{{ o.quantity }} dona × {{ o.unit_price|som }} so'm</div></div>
+    <div class="right"><span class="pill {{ o.status }}">{% if o.status == "new" %}Yo'lda{% elif o.status == "delivered" %}Topshirildi{% else %}Qaytarildi{% endif %}</span></div>
+  </div>{% endfor %}
+</div>{% empty %}
+<div class="empty"><h2>Hali buyurtmalar yo'q</h2><p>Savatga mahsulot qo'shing va buyurtma bering</p><a class="btn" href="/">Xarid qilish</a></div>
+{% endfor %}
+{% endblock %}
