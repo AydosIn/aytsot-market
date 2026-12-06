@@ -1,0 +1,148 @@
+{% load market_tags %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ MARKET_NAME }}: onlayn do'kon{% endblock %}</title>
+<style>
+  :root {
+    --primary: {{ MARKET_ACCENT }};
+    --primary-soft: color-mix(in srgb, var(--primary) 9%, white);
+    --ink: #1f2026; --ink-2: #4d4f59; --muted: #7e818c; --line: #e2e5eb; --gray: #f2f4f7;
+    --yellow: #ffff00; --star: #ffb54c; --red: #f8104b;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: #fff; font-size: 14px; line-height: 1.4; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; }
+  svg.i { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+  /* top strip */
+  .strip { background: var(--gray); font-size: 13px; color: var(--ink-2); }
+  .strip .wrap { display: flex; align-items: center; height: 36px; gap: 24px; }
+  .strip .city { display: flex; align-items: center; gap: 6px; }
+  .strip .city svg { width: 16px; height: 16px; }
+  .strip .city b { font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .strip .sp { flex: 1; }
+  .strip a:hover { color: var(--primary); }
+  .strip .seller-link { color: var(--primary); font-weight: 500; }
+
+  /* header */
+  header.main .wrap { display: flex; align-items: center; gap: 16px; height: 80px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; letter-spacing: -.8px; color: var(--primary); text-transform: lowercase; margin-right: 16px; }
+  .logo .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--primary); display: grid; place-items: center; }
+  .logo .mark i { width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; border-bottom-color: transparent; transform: rotate(45deg); display: block; }
+  .catalog-btn { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 4px; background: var(--primary-soft); color: var(--primary); font-weight: 500; border: 0; cursor: pointer; }
+  .catalog-btn svg { width: 20px; height: 20px; }
+  form.search { flex: 1; display: flex; height: 40px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  form.search:focus-within { border-color: var(--primary); }
+  form.search input { flex: 1; border: 0; padding: 0 16px; font-size: 14px; outline: none; min-width: 0; }
+  form.search button { width: 76px; border: 0; background: var(--gray); color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
+  form.search button svg { width: 20px; height: 20px; }
+  .hicons { display: flex; gap: 4px; }
+  .hicon { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 4px; font-weight: 500; color: var(--ink); }
+  .hicon:hover { background: var(--gray); }
+  .hicon svg { width: 22px; height: 22px; }
+
+  /* categories row */
+  nav.cats .wrap { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; padding: 4px 24px 14px; }
+  nav.cats a { white-space: nowrap; color: var(--ink-2); font-size: 14px; }
+  nav.cats a:hover, nav.cats a.on { color: var(--primary); }
+  nav.cats a.hot { display: flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 500; }
+  nav.cats a.hot span { background: var(--yellow); border-radius: 4px; padding: 0 6px; font-size: 12px; font-weight: 600; }
+
+  /* product grid + card */
+  .section-title { display: flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 700; margin: 32px 0 16px; letter-spacing: -.3px; }
+  .section-title svg { width: 22px; height: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 16px; padding-bottom: 48px; }
+  .card { display: flex; flex-direction: column; border-radius: 12px; transition: box-shadow .2s; position: relative; }
+  .card:hover { box-shadow: 0 8px 24px rgba(31, 32, 38, .12); }
+  .card .img { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--gray); }
+  .card .img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+  .card:hover .img img { transform: scale(1.03); }
+  .card .like { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink); }
+  .card .like svg { width: 22px; height: 22px; filter: drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+  .card .tag { position: absolute; left: 8px; bottom: 8px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+  .card .tag.sale { background: var(--red); }
+  .card .info { padding: 8px 8px 12px; display: flex; flex-direction: column; flex: 1; }
+  .card .name { font-size: 13px; color: var(--ink); line-height: 18px; height: 36px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .rating { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-top: 4px; height: 16px; }
+  .rating svg { width: 12px; height: 12px; fill: var(--star); stroke: none; }
+  .monthly { align-self: flex-start; background: var(--yellow); font-size: 12px; padding: 0 4px; border-radius: 4px; margin-top: 8px; line-height: 18px; }
+  .card .bottom { display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto; padding-top: 8px; gap: 6px; }
+  .old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+  .price { font-size: 15px; font-weight: 600; }
+  .cart-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); background: #fff; flex: none; }
+  .cart-btn svg { width: 18px; height: 18px; }
+  .card:hover .cart-btn { border-color: var(--primary); color: var(--primary); }
+  .card.flash { animation: flash 1.4s ease 3; }
+  @keyframes flash { 50% { box-shadow: 0 0 0 4px var(--primary); } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 12px; border: 0; background: var(--primary); color: #fff; font-weight: 500; font-size: 15px; cursor: pointer; }
+  .btn:hover { filter: brightness(.94); }
+  .btn.soft { background: var(--primary-soft); color: var(--primary); }
+  .btn.line { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .notice { padding: 14px 16px; border-radius: 12px; margin: 16px 0 0; font-weight: 500; }
+  .notice.success { background: #e3f8ec; color: #0f6a3a; } .notice.error { background: #ffe8ee; color: #b3002e; }
+  .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 14px 20px; border-radius: 12px; font-weight: 500; z-index: 50; display: flex; gap: 10px; align-items: center; box-shadow: 0 12px 32px rgba(0,0,0,.25); }
+  .toast i { width: 8px; height: 8px; border-radius: 50%; background: #3bd17f; }
+  .muted { color: var(--muted); }
+
+  footer { background: var(--gray); margin-top: 24px; padding: 40px 0 32px; font-size: 13px; color: var(--ink-2); }
+  footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  footer h4 { margin: 0 0 12px; color: var(--ink); font-size: 14px; }
+  footer p { margin: 0 0 8px; }
+  footer .legal { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hicon span { display: none; } }
+  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; } .strip, .catalog-btn, .hicons { display: none; } .wrap { padding: 0 12px; } header.main .wrap { height: 64px; } .logo { font-size: 22px; margin-right: 0; } footer .cols { grid-template-columns: 1fr 1fr; } }
+  {% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<div class="strip"><div class="wrap">
+  <span class="city"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Shahar: <b>Toshkent</b></span>
+  <span>Topshirish punktlari</span>
+  <span class="sp"></span>
+  <a class="seller-link" href="/seller/">Sotuvchi bo'lish</a>
+  <span>Savol-javob</span>
+  <span>Buyurtmalarim</span>
+  <span>O'zbekcha</span>
+</div></div>
+<header class="main"><div class="wrap">
+  <a class="logo" href="/"><span class="mark"><i></i></span>{{ MARKET_NAME }}</a>
+  <a class="catalog-btn" href="/"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Katalog</a>
+  <form class="search" action="/" method="get">
+    <input name="q" value="{{ q|default:'' }}" placeholder="Mahsulotlar va turkumlar izlash">
+    <button aria-label="Qidirish"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+  </form>
+  <div class="hicons">
+    <a class="hicon" href="/seller/"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><span>Kirish</span></a>
+    <a class="hicon" href="/"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span>Saralangan</span></a>
+    <a class="hicon" href="/"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Savat</span></a>
+  </div>
+</div></header>
+{% block catsnav %}
+<nav class="cats"><div class="wrap">
+  <a class="hot" href="/"><span>%</span>Chegirmalar</a>
+  {% for c in nav_categories %}<a href="/c/{{ c.slug }}/" {% if current.id == c.id %}class="on"{% endif %}>{{ c.name_uz }}</a>{% endfor %}
+</div></nav>
+{% endblock %}
+<main class="wrap">
+  {% for m in messages %}<div class="notice {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><h4>Biz haqimizda</h4><p>Topshirish punktlari</p><p>Vakansiyalar</p></div>
+    <div><h4>Foydalanuvchilarga</h4><p>Biz bilan bog'lanish</p><p>Savol-javob</p></div>
+    <div><h4>Tadbirkorlarga</h4><p><a href="/seller/">Sotuvchi bo'lish</a></p><p><a href="/seller/">Sotuvchi kabinetiga kirish</a></p></div>
+    <div><h4>Ilovani yuklab olish</h4><p>iOS · Android</p></div>
+  </div>
+  <div class="legal">{{ MARKET_NAME }} is a demo marketplace built for the Ayt-Sot hackathon pitch and is not affiliated with any real marketplace. Shops and products are sample data. Sample photos: Openverse (Creative Commons), see /credits/.</div>
+</div></footer>
+{% block script %}{% endblock %}
+</body>
+</html>

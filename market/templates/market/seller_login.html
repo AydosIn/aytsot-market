@@ -1,0 +1,30 @@
+{% extends "market/base.html" %}
+{% block title %}Sotuvchi kabineti: {{ MARKET_NAME }}{% endblock %}
+{% block catsnav %}{% endblock %}
+{% block style %}
+  body { background: var(--gray); } header.main { background: #fff; border-bottom: 1px solid var(--line); } footer { display: none; }
+  .auth { max-width: 440px; margin: 56px auto; background: #fff; border-radius: 20px; padding: 32px; }
+  .auth h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.3px; }
+  .auth label { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6px; }
+  .auth input { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; font-size: 15px; outline: none; }
+  .auth input:focus { border-color: var(--primary); }
+  .auth .btn { width: 100%; margin-top: 20px; }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 20px 0 0; font-size: 13px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Sotuvchi kabineti</h1>
+  <p class="muted" style="margin:0">{{ MARKET_NAME }}da do'kon oching va uni Ayt-Sot botiga ulang</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="register">
+    <label>Do'kon nomi</label><input name="shop_name" required>
+    <label>Ismingiz</label><input name="name">
+    <label>Telefon raqam</label><input name="phone" placeholder="+998">
+    <button class="btn">Do'kon ochish</button>
+  </form>
+  <div class="or">yoki</div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="demo">
+    <button class="btn soft">Demo sotuvchi sifatida kirish</button>
+  </form>
+</div>
+{% endblock %}

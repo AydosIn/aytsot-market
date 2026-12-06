@@ -1,0 +1,117 @@
+{% extends "market/base.html" %}{% load market_tags %}
+{% block title %}{{ s.shop_name }}: sotuvchi kabineti{% endblock %}
+{% block catsnav %}{% endblock %}
+{% block style %}
+  body { background: var(--gray); } header.main { background: #fff; border-bottom: 1px solid var(--line); }
+  footer { display: none; }
+  .cab { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 24px; padding: 24px 0 48px; align-items: start; }
+  .side { background: #fff; border-radius: 16px; padding: 12px; position: sticky; top: 16px; }
+  .shop { display: flex; gap: 10px; align-items: center; padding: 8px 8px 14px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .av { width: 40px; height: 40px; border-radius: 10px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .shop b { display: block; font-size: 14px; } .shop small { color: var(--muted); font-size: 12px; }
+  .side a, .side button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 10px; color: var(--ink-2); font-size: 14px; border: 0; background: none; cursor: pointer; text-align: left; }
+  .side a:hover, .side button:hover { background: var(--gray); }
+  .side a.on { background: var(--primary-soft); color: var(--primary); font-weight: 500; }
+  .side svg { width: 20px; height: 20px; }
+  .card2 { background: #fff; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+  .card2 h2 { font-size: 18px; margin: 0 0 4px; } .card2 .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+  .h1 { font-size: 26px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.4px; }
+  .connect { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; }
+  .key { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; height: 48px; }
+  .key code { flex: 1; display: flex; align-items: center; padding: 0 16px; font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--gray); overflow-x: auto; white-space: nowrap; }
+  .key button { border: 0; background: var(--primary); color: #fff; padding: 0 20px; font-weight: 500; cursor: pointer; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; margin-bottom: 14px; font-size: 14px; line-height: 1.45; }
+  .steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 600; font-size: 12px; display: grid; place-items: center; flex: none; }
+  .linkrow { display: flex; gap: 16px; align-items: center; margin-top: 14px; font-size: 13px; }
+  .linkrow button { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .ok { display: inline-flex; align-items: center; gap: 6px; color: #0f9d58; font-weight: 500; }
+  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi span { font-size: 12.5px; color: var(--muted); } .kpi b { display: block; font-size: 22px; margin-top: 4px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+  .kpi small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 160px; margin-top: 24px; padding-top: 8px; border-bottom: 1px solid var(--line); }
+  .chart div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+  .chart i { width: 100%; max-width: 56px; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 2px; }
+  .chart em { font-style: normal; font-size: 11.5px; color: var(--ink-2); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .axis { display: flex; gap: 10px; } .axis span { flex: 1; text-align: center; font-size: 12px; color: var(--muted); padding-top: 6px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.t th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12.5px; padding: 0 10px 10px; border-bottom: 1px solid var(--line); }
+  table.t td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.t tr:last-child td { border-bottom: 0; }
+  table.t .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pimg { width: 40px; height: 52px; border-radius: 6px; object-fit: cover; background: var(--gray); display: block; }
+  .pname { display: flex; gap: 12px; align-items: center; } .pname a:hover { color: var(--primary); }
+  .pill { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--gray); color: var(--ink-2); white-space: nowrap; }
+  .pill.active, .pill.delivered { background: #e3f8ec; color: #0f6a3a; } .pill.draft, .pill.new { background: #fff6d6; color: #8a5a00; } .pill.returned { background: #ffe8ee; color: #b3002e; }
+  .pill.bot { background: var(--primary-soft); color: var(--primary); }
+  @media (max-width: 1000px) { .cab { grid-template-columns: 1fr; } .side { position: static; } .connect { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+{% endblock %}
+{% block content %}
+<div class="cab">
+  <aside class="side">
+    <div class="shop"><div class="av">{{ s.shop_name|slice:":1" }}</div><div><b>{{ s.shop_name }}</b><small>{{ MARKET_NAME }} sotuvchisi</small></div></div>
+    <a class="on" href="#home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Bosh sahifa</a>
+    <a href="#products"><svg class="i" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg>Mahsulotlar</a>
+    <a href="#orders"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Buyurtmalar</a>
+    <a href="#stats"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Analitika</a>
+    <a href="#connect"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Integratsiyalar</a>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="logout"><button><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg>Chiqish</button></form>
+  </aside>
+
+  <div id="home">
+    <div style="margin-bottom:20px"><div class="h1">Xush kelibsiz, {{ s.name }}</div><div class="muted">Do'koningiz bo'yicha so'nggi 7 kun</div></div>
+
+    <section class="card2" id="stats">
+      <h2>Savdo ko'rsatkichlari</h2><p class="sub">{{ stats.from }} — {{ stats.to }}</p>
+      <div class="kpis">
+        <div class="kpi"><span>Sotilgan</span><b>{{ stats.items_sold }} <small>dona</small></b></div>
+        <div class="kpi"><span>Tushum</span><b>{{ stats.revenue|som }}</b></div>
+        <div class="kpi"><span>Komissiyadan keyin</span><b>{{ stats.net_revenue|som }}</b></div>
+        <div class="kpi"><span>Qaytarilgan</span><b>{{ stats.returns }}</b></div>
+        <div class="kpi"><span>O'rtacha baho</span><b>{{ stats.average_rating|default:"—" }}</b></div>
+        <div class="kpi"><span>Faol mahsulotlar</span><b>{{ stats.active_products }}</b></div>
+      </div>
+      <div class="chart">{% for d in stats.by_day %}<div>{% if d.revenue %}<em>{{ d.revenue|som }}</em>{% endif %}<i style="height:{{ d.revenue|pct:max_day }}%"></i></div>{% endfor %}</div>
+      <div class="axis">{% for d in stats.by_day %}<span>{{ d.date|slice:"8:" }}.{{ d.date|slice:"5:7" }}</span>{% endfor %}</div>
+    </section>
+
+    <section class="card2" id="connect">
+      <div class="connect">
+        <div>
+          <h2>Ayt-Sot integratsiyasi</h2><p class="sub">Mahsulotlarni Telegram orqali ovoz va rasm bilan qo'shing</p>
+          <div class="key"><code id="tok">{{ s.api_token }}</code><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('tok').textContent);this.textContent='Nusxalandi'">Nusxalash</button></div>
+          <div class="linkrow">
+            {% if s.telegram_chat_id %}<span class="ok"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m5 12 5 5 9-10"/></svg>Telegram ulangan</span>{% else %}<span class="muted">Telegram hali ulanmagan</span>{% endif %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="regenerate"><button>Kalitni yangilash</button></form>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>API kalitni nusxalang</li>
+          <li>Telegramda Ayt-Sot botini oching va «Marketplace ulash» → {{ MARKET_NAME }} ni tanlang</li>
+          <li>Kalitni botga yuboring. Endi mahsulot qo'shish uchun rasm va ovozli xabar kifoya</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card2" id="products">
+      <h2>Mahsulotlar</h2><p class="sub">{{ products|length }} ta mahsulot</p>
+      <table class="t"><tr><th>Mahsulot</th><th>Holat</th><th class="n">Narx</th><th class="n">Qoldiq</th><th class="n">Sotilgan</th></tr>
+      {% for p in products %}<tr>
+        <td><div class="pname">{% if p.photo %}<img class="pimg" src="{{ p.photo.url }}" alt="">{% else %}<span class="pimg"></span>{% endif %}<div>{% if p.status == "active" %}<a href="/p/{{ p.id }}/">{{ p.title_uz|truncatechars:48 }}</a>{% else %}{{ p.title_uz|truncatechars:48 }}{% endif %}<div class="muted" style="font-size:12px">{{ p.category.name_uz }}{% if p.source == "api" %} · <span class="pill bot">Ayt-Sot orqali</span>{% endif %}</div></div></div></td>
+        <td><span class="pill {{ p.status }}">{% if p.status == "active" %}Sotuvda{% elif p.status == "draft" %}Qoralama{% else %}{{ p.status }}{% endif %}</span></td>
+        <td class="n">{{ p.price|som }} so'm</td><td class="n">{{ p.stock }}</td><td class="n">{{ p.sold|default:0 }}</td>
+      </tr>{% empty %}<tr><td colspan="5" class="muted">Hali mahsulot yo'q. Ayt-Sot botiga rasm va ovozli xabar yuboring.</td></tr>{% endfor %}
+      </table>
+    </section>
+
+    <section class="card2" id="orders">
+      <h2>So'nggi buyurtmalar</h2><p class="sub">Eng yangi 8 ta</p>
+      <table class="t"><tr><th>№</th><th>Mahsulot</th><th>Sana</th><th class="n">Summa</th><th>Holat</th></tr>
+      {% for o in orders %}<tr><td class="muted">{{ o.id }}</td><td>{{ o.product.title_uz|truncatechars:40 }} × {{ o.quantity }}</td><td class="muted">{{ o.created_at|date:"d.m H:i" }}</td><td class="n">{{ o.total|som }} so'm</td><td><span class="pill {{ o.status }}">{% if o.status == "new" %}Yangi{% elif o.status == "delivered" %}Yetkazildi{% else %}Qaytarildi{% endif %}</span></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">Buyurtmalar yo'q.</td></tr>{% endfor %}
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

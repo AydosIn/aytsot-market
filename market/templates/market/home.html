@@ -1,0 +1,85 @@
+{% extends "market/base.html" %}
+{% block title %}{% if current %}{{ current.name_uz }}: {% endif %}{{ MARKET_NAME }}: onlayn do'kon{% endblock %}
+{% block style %}
+  .banner { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; height: 320px; border-radius: 16px; overflow: hidden; margin-top: 4px;
+    background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 55%, #ff7ad9) 0%, var(--primary) 45%, color-mix(in srgb, var(--primary) 70%, #000) 100%); color: #fff; }
+  .banner .txt { padding: 0 56px; }
+  .banner .kicker { display: inline-block; background: rgba(255,255,255,.16); padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+  .banner h2 { font-size: 40px; line-height: 1.08; letter-spacing: -1px; margin: 14px 0 12px; font-weight: 800; }
+  .banner p { margin: 0 0 22px; font-size: 16px; opacity: .85; max-width: 420px; }
+  .banner .btn { background: #fff; color: var(--primary); height: 44px; }
+  .banner .pics { position: relative; height: 100%; }
+  .banner .pics img { position: absolute; width: 170px; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.28); border: 4px solid #fff; }
+  .banner .pics img:nth-child(1) { left: 6%; top: 52px; transform: rotate(-7deg); }
+  .banner .pics img:nth-child(2) { left: 34%; top: 26px; transform: rotate(3deg); z-index: 2; width: 190px; }
+  .banner .pics img:nth-child(3) { left: 64%; top: 62px; transform: rotate(9deg); }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); } .dots i:first-child { background: var(--ink); width: 18px; border-radius: 3px; }
+  .section-title a { display: flex; align-items: center; gap: 4px; }
+  .section-title a:hover { color: var(--primary); }
+  .grid.row { padding-bottom: 8px; }
+  .live { margin-left: 12px; font-size: 12px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0; }
+  .live i { width: 7px; height: 7px; border-radius: 50%; background: #3bd17f; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .sort { display: flex; gap: 8px; margin: 8px 0 24px; }
+  .sort a { padding: 8px 14px; border-radius: 999px; background: var(--gray); font-size: 13px; }
+  .sort a.on { background: var(--ink); color: #fff; }
+  .page-h { font-size: 28px; font-weight: 700; margin: 24px 0 8px; letter-spacing: -.4px; }
+  .crumbs { font-size: 13px; color: var(--muted); margin-top: 8px; } .crumbs a:hover { color: var(--primary); }
+  @media (max-width: 800px) { .banner { grid-template-columns: 1fr; height: auto; padding: 32px 0; } .banner .pics { display: none; } .banner .txt { padding: 0 24px; } .banner h2 { font-size: 28px; } }
+{% endblock %}
+{% block content %}
+{% if sections %}
+  <a class="banner" href="/seller/">
+    <div class="txt">
+      <span class="kicker">Ayt-Sot × {{ MARKET_NAME }}</span>
+      <h2>Ovoz bilan ayting, biz sotuvga chiqaramiz</h2>
+      <p>Mahsulot rasmini va ovozli xabarni Telegramga yuboring: 30 soniyada {{ MARKET_NAME }}da tayyor e'lon.</p>
+      <span class="btn">Sotuvchi bo'lish</span>
+    </div>
+    <div class="pics">{% for b in banner %}<img src="{{ b.photo.url }}" alt="">{% endfor %}</div>
+  </a>
+  <div class="dots"><i></i><i></i><i></i><i></i></div>
+
+  {% for title, slug, items in sections %}
+    <h2 class="section-title">{% if slug %}<a href="/c/{{ slug }}/">{{ title }} <svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>{% else %}{{ title }}{% if forloop.first %}<span class="live"><i></i>jonli</span>{% endif %}{% endif %}</h2>
+    <div class="grid row">{% for p in items %}{% include "market/_card.html" %}{% endfor %}</div>
+  {% endfor %}
+{% else %}
+  {% if current %}<div class="crumbs"><a href="/">Bosh sahifa</a> / {{ current.name_uz }}</div>{% endif %}
+  <h1 class="page-h">{% if q %}«{{ q }}» so'rovi bo'yicha{% else %}{{ current.name_uz }}{% endif %}</h1>
+  {% if current %}
+  <div class="sort">
+    <a class="{% if sort == 'new' %}on{% endif %}" href="?sort=new">Yangilari</a>
+    <a class="{% if sort == 'cheap' %}on{% endif %}" href="?sort=cheap">Arzonroq</a>
+    <a class="{% if sort == 'expensive' %}on{% endif %}" href="?sort=expensive">Qimmatroq</a>
+  </div>
+  {% else %}<p class="muted" style="margin:0 0 24px">{{ products|length }} ta mahsulot topildi</p>{% endif %}
+  <div class="grid">{% for p in products %}{% include "market/_card.html" %}{% empty %}<p class="muted">Hech narsa topilmadi.</p>{% endfor %}</div>
+{% endif %}
+{% endblock %}
+{% block script %}
+<script>
+  // Live demo: when the bot publishes a product, reload and highlight it.
+  const known = {{ latest_id|default:0 }};
+  const flashId = sessionStorage.getItem("flashId");
+  if (flashId) {
+    sessionStorage.removeItem("flashId");
+    const el = document.querySelector(`.card[data-id="${flashId}"]`);
+    if (el) {
+      el.classList.add("flash");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      const t = document.createElement("div");
+      t.className = "toast"; t.innerHTML = "<i></i>Yangi mahsulot sotuvga chiqdi";
+      document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
+    }
+  }
+  setInterval(async () => {
+    try {
+      const r = await fetch("/latest.json", { cache: "no-store" });
+      const { latest_id } = await r.json();
+      if (latest_id && latest_id !== known) { sessionStorage.setItem("flashId", latest_id); location.reload(); }
+    } catch (e) {}
+  }, 3000);
+</script>
+{% endblock %}
