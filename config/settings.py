@@ -81,7 +81,21 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # Postgres when the host provides one (Vercel + Neon/Supabase set DATABASE_URL or
 # POSTGRES_URL); a local SQLite file otherwise.
-DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+def _find_database_url():
+    """DATABASE_URL or POSTGRES_URL; else any env var holding a postgres:// URL
+    (Vercel adds a prefix to the names when one is set while connecting the database)."""
+    for key in ("DATABASE_URL", "POSTGRES_URL"):
+        if os.environ.get(key):
+            return os.environ[key]
+    found = sorted(
+        (("UNPOOLED" in k or "NON_POOLING" in k), k)  # prefer the pooled URL
+        for k, v in os.environ.items()
+        if k.endswith("_URL") and v.startswith(("postgres://", "postgresql://"))
+    )
+    return os.environ[found[0][1]] if found else ""
+
+
+DATABASE_URL = _find_database_url()
 if DATABASE_URL:
     import dj_database_url
 
