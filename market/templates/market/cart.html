@@ -1,45 +1,45 @@
 {% extends "market/base.html" %}{% load market_tags %}
-{% block title %}Savat: {{ MARKET_NAME }}{% endblock %}
+{% block title %}{% t "Savat" %}: {{ MARKET_NAME }}{% endblock %}
 {% block style %}{% include "market/_shop_style.html" %}{% endblock %}
 {% block content %}
 {% if items %}
-<h1 class="page-h">Savatingiz <small>{{ t.count }} ta mahsulot</small></h1>
+<h1 class="page-h">{% t "Savatingiz" %} <small>{% t "{n} ta mahsulot" n=t.count %}</small></h1>
 <div class="two">
   <div class="box">
     {% for i in items %}<div class="item">
       <a href="/p/{{ i.p.id }}/">{% if i.p.photo %}<img src="{{ i.p.photo.url }}" alt="">{% else %}<span class="noimg"></span>{% endif %}</a>
       <div>
-        <a class="t" href="/p/{{ i.p.id }}/">{{ i.p.title_uz }}</a>
-        <div class="s">Sotuvchi: {{ i.p.seller.shop_name }}</div>
-        <div class="s">{% if i.p.stock < 5 %}Faqat {{ i.p.stock }} dona qoldi{% else %}Sotuvda bor{% endif %}</div>
+        <a class="t" href="/p/{{ i.p.id }}/">{{ i.p.title }}</a>
+        <div class="s">{% t "Sotuvchi: {shop}" shop=i.p.seller.shop_name %}</div>
+        <div class="s">{% if i.p.stock < 5 %}{% t "Faqat {n} dona qoldi" n=i.p.stock %}{% else %}{% t "Sotuvda bor" %}{% endif %}</div>
         <form method="post" action="/savat/update/{{ i.p.id }}/" style="margin-top:10px">{% csrf_token %}
-          <button class="link-btn" name="action" value="remove"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>O'chirish</button>
+          <button class="link-btn" name="action" value="remove"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>{% t "O'chirish" %}</button>
         </form>
       </div>
       <div class="right">
-        <div><div class="price">{{ i.sum|som }} so'm</div>{% if i.p.old_price %}<div class="old">{{ i.p.old_price|mul:i.qty|som }} so'm</div>{% endif %}</div>
+        <div><div class="price">{{ i.sum|price }}</div>{% if i.p.old_price %}<div class="old">{{ i.p.old_price|mul:i.qty|price }}</div>{% endif %}</div>
         <form method="post" action="/savat/update/{{ i.p.id }}/" class="mini-step">{% csrf_token %}
-          <button name="action" value="dec" aria-label="Kamaytirish">−</button><span>{{ i.qty }}</span><button name="action" value="inc" aria-label="Ko'paytirish">+</button>
+          <button name="action" value="dec" aria-label="{% t "Kamaytirish" %}">−</button><span>{{ i.qty }}</span><button name="action" value="inc" aria-label="{% t "Ko'paytirish" %}">+</button>
         </form>
       </div>
     </div>{% endfor %}
   </div>
   <div class="box sticky">
-    <div style="font-weight:600;font-size:16px">Buyurtmangiz</div>
-    <div class="line"><span>Mahsulotlar ({{ t.count }})</span><span>{{ t.old_total|som }} so'm</span></div>
-    {% if t.saving %}<div class="line"><span>Chegirma</span><span class="green">−{{ t.saving|som }} so'm</span></div>{% endif %}
-    <div class="line"><span>Yetkazib berish</span><span class="green">Bepul</span></div>
-    <div class="line total"><span>Jami</span><span>{{ t.total|som }} so'm</span></div>
-    <a class="btn w100" href="/rasmiylashtirish/" style="margin-top:16px">Rasmiylashtirishga o'tish</a>
-    {% if not buyer %}<p class="muted" style="font-size:12.5px;text-align:center;margin:10px 0 0">Keyingi qadamda telefon raqam bilan kirasiz</p>{% endif %}
+    <div style="font-weight:600;font-size:16px">{% t "Buyurtmangiz" %}</div>
+    <div class="line"><span>{% t "Mahsulotlar ({n})" n=t.count %}</span><span>{{ t.old_total|price }}</span></div>
+    {% if t.saving %}<div class="line"><span>{% t "Chegirma" %}</span><span class="green">−{{ t.saving|price }}</span></div>{% endif %}
+    <div class="line"><span>{% t "Yetkazib berish" %}</span><span class="green">{% t "Bepul" %}</span></div>
+    <div class="line total"><span>{% t "Jami" %}</span><span>{{ t.total|price }}</span></div>
+    <a class="btn w100" href="/rasmiylashtirish/" style="margin-top:16px">{% t "Rasmiylashtirishga o'tish" %}</a>
+    {% if not buyer %}<p class="muted" style="font-size:12.5px;text-align:center;margin:10px 0 0">{% t "Keyingi qadamda telefon raqam bilan kirasiz" %}</p>{% endif %}
   </div>
 </div>
 {% else %}
 <div class="empty">
   <svg class="i" viewBox="0 0 24 24" style="width:64px;height:64px;color:var(--primary)"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
-  <h2>Savatda hozircha mahsulot yo'q</h2>
-  <p>Bosh sahifadan boshlang yoki kerakli mahsulotni qidiruv orqali toping</p>
-  <a class="btn" href="/">Bosh sahifa</a>
+  <h2>{% t "Savatda hozircha mahsulot yo'q" %}</h2>
+  <p>{% t "Bosh sahifadan boshlang yoki kerakli mahsulotni qidiruv orqali toping" %}</p>
+  <a class="btn" href="/">{% t "Bosh sahifa" %}</a>
 </div>
 {% endif %}
 {% endblock %}

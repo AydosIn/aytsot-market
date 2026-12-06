@@ -1,16 +1,16 @@
 {% load market_tags %}<a class="card" href="/p/{{ p.id }}/" data-id="{{ p.id }}">
   <div class="img">
-    {% if p.photo %}<img src="{{ p.photo.url }}" alt="{{ p.title_uz }}" loading="lazy">{% endif %}
-    <button class="like{% if p.id in fav_ids %} on{% endif %}" data-fav="{{ p.id }}" aria-label="Saralanganga"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></button>
-    {% if p|is_new %}<span class="tag">Yangi</span>{% elif p.discount %}<span class="tag sale">−{{ p.discount }}%</span>{% endif %}
+    {% if p.photo %}<img src="{{ p.photo.url }}" alt="{{ p.title }}" loading="lazy">{% endif %}
+    <button class="like{% if p.id in fav_ids %} on{% endif %}" data-fav="{{ p.id }}" aria-label="{% t "Saralanganga" %}"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></button>
+    {% if p|is_new %}<span class="tag">{% t "Yangi" %}</span>{% elif p.discount %}<span class="tag sale">−{{ p.discount }}%</span>{% endif %}
   </div>
   <div class="info">
-    <div class="name">{{ p.title_uz }}</div>
-    <div class="rating">{% if p.avg_rating %}<svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>{{ p.avg_rating|floatformat:1 }} ({{ p.reviews_n }} sharh){% endif %}</div>
-    <span class="monthly">{{ p.monthly|som }} so'm/oyiga</span>
+    <div class="name">{{ p.title }}</div>
+    <div class="rating">{% if p.avg_rating %}<svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>{{ p.avg_rating|floatformat:1 }} ({% t "{n} sharh" n=p.reviews_n %}){% endif %}</div>
+    <span class="monthly">{{ p.monthly|som }} {% t "so'm/oyiga" %}</span>
     <div class="bottom">
-      <div>{% if p.old_price %}<div class="old">{{ p.old_price|som }} so'm</div>{% endif %}<div class="price">{{ p.price|som }} so'm</div></div>
-      <button class="cart-btn" data-cart="{{ p.id }}" aria-label="Savatga qo'shish"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M12 10.5v4M10 12.5h4"/></svg></button>
+      <div>{% if p.old_price %}<div class="old">{{ p.old_price|price }}</div>{% endif %}<div class="price">{{ p.price|price }}</div></div>
+      <button class="cart-btn" data-cart="{{ p.id }}" aria-label="{% t "Savatga qo'shish" %}"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14l-1.3 9.1a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M12 10.5v4M10 12.5h4"/></svg></button>
     </div>
   </div>
 </a>

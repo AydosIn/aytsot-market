@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from .i18n import t
 from .models import Buyer, Category, Order, Product
 from .services import notify_order
 
@@ -90,7 +91,7 @@ def cart_add(request, pk):
         return JsonResponse({"ok": True, "cart_count": cart_count(request)})
     if request.POST.get("then") == "checkout":
         return redirect("checkout")
-    messages.success(request, "Mahsulot savatga qo'shildi.")
+    messages.success(request, t("Mahsulot savatga qo'shildi."))
     return redirect(_next(request))
 
 
@@ -137,8 +138,8 @@ def favorites(request):
     ids = request.session.get("favs", [])
     products = Product.objects.filter(id__in=ids, status=Product.ACTIVE).select_related("category", "seller").annotate(
         avg_rating=Avg("reviews__rating"), reviews_n=Count("reviews"))
-    return render(request, "market/list.html", {"products": products, "page_title": "Saralangan",
-                                                "empty": "Yoqqan mahsulotlarni yurakcha bilan belgilang, ular shu yerda turadi."})
+    return render(request, "market/list.html", {"products": products, "page_title": t("Saralangan"),
+                                                "empty": t("Yoqqan mahsulotlarni yurakcha bilan belgilang, ular shu yerda turadi.")})
 
 
 def catalog(request):
@@ -165,7 +166,7 @@ def login(request):
         if step == "phone":
             phone = _clean_phone(request.POST.get("phone", ""))
             if not phone:
-                messages.error(request, "Telefon raqamni to'liq kiriting: +998 90 123 45 67")
+                messages.error(request, t("Telefon raqamni to'liq kiriting: +998 90 123 45 67"))
                 return redirect(f"{reverse('login')}?next={nxt}")
             code = f"{random.randint(0, 9999):04d}"
             request.session["login"] = {"phone": phone, "code": code}
@@ -173,7 +174,7 @@ def login(request):
         if step == "code":
             pending = request.session.get("login") or {}
             if not pending or request.POST.get("code", "").strip() != pending.get("code"):
-                messages.error(request, "Kod noto'g'ri. Qaytadan urinib ko'ring.")
+                messages.error(request, t("Kod noto'g'ri. Qaytadan urinib ko'ring."))
                 return redirect(f"{reverse('login')}?next={nxt}")
             buyer, _ = Buyer.objects.get_or_create(phone=pending["phone"])
             name = request.POST.get("name", "").strip()
@@ -200,7 +201,7 @@ def logout(request):
 def checkout(request):
     items = cart_items(request)
     if not items:
-        messages.error(request, "Savat bo'sh.")
+        messages.error(request, t("Savat bo'sh."))
         return redirect("cart")
     buyer = current_buyer(request)
     if not buyer:
@@ -209,7 +210,7 @@ def checkout(request):
     if request.method == "POST":
         point = request.POST.get("point", "")
         if point not in PICKUP_POINTS:
-            messages.error(request, "Topshirish punktini tanlang.")
+            messages.error(request, t("Topshirish punktini tanlang."))
             return redirect("checkout")
         name = request.POST.get("name", "").strip()
         if name and name != buyer.name:
@@ -222,7 +223,7 @@ def checkout(request):
                 p = Product.objects.select_for_update().select_related("category", "seller").get(pk=i["p"].pk)
                 if p.stock < i["qty"]:
                     transaction.set_rollback(True)
-                    messages.error(request, f"«{p.title_uz}» dan faqat {p.stock} dona qoldi. Savatni yangilang.")
+                    messages.error(request, t("«{title}» dan faqat {n} dona qoldi. Savatni yangilang.", title=p.title, n=p.stock))
                     return redirect("cart")
                 p.stock -= i["qty"]
                 p.save(update_fields=["stock", "updated_at"])

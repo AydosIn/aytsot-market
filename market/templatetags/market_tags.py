@@ -1,6 +1,7 @@
 from django import template
 from django.utils import timezone
 
+from market.i18n import get_lang, t as _t
 from market.services import som as _som
 
 register = template.Library()
@@ -37,3 +38,21 @@ def mul(value, n):
 def monthly_of(total):
     import math
     return math.ceil((total or 0) / 12 / 100) * 100
+
+
+@register.simple_tag
+def t(key, **kw):
+    """{% t "Savat" %} or {% t "{n} ta mahsulot" n=count %}"""
+    return _t(key, **kw)
+
+
+@register.filter
+def price(n):
+    """180000 -> '180 000 so'm' / '180 000 сум' / '180 000 soum'"""
+    return f"{_som(n or 0)} {_t("so'm")}"
+
+
+@register.filter
+def loc(d, prefix):
+    """{{ stats|loc:"summary" }} -> stats["summary_ru"] for a Russian visitor."""
+    return d.get(f"{prefix}_{get_lang()}") or d.get(f"{prefix}_uz", "")

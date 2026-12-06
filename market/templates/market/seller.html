@@ -1,5 +1,5 @@
 {% extends "market/base.html" %}{% load market_tags %}
-{% block title %}{{ s.shop_name }}: sotuvchi kabineti{% endblock %}
+{% block title %}{{ s.shop_name }}: {% t "Sotuvchi kabineti" %}{% endblock %}
 {% block catsnav %}{% endblock %}
 {% block style %}
   body { background: var(--gray); } header.main { background: #fff; border-bottom: 1px solid var(--line); }
@@ -66,123 +66,123 @@
 {% block content %}
 <div class="cab">
   <aside class="side">
-    <div class="shop"><div class="av">{{ s.shop_name|slice:":1" }}</div><div><b>{{ s.shop_name }}</b><small>{{ MARKET_NAME }} sotuvchisi</small></div></div>
-    <a {% if tab == "home" %}class="on"{% endif %} href="/seller/?tab=home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Bosh sahifa</a>
-    <a {% if tab == "products" %}class="on"{% endif %} href="/seller/?tab=products"><svg class="i" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg>Mahsulotlar</a>
-    <a {% if tab == "orders" %}class="on"{% endif %} href="/seller/?tab=orders"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Buyurtmalar</a>
-    <a {% if tab == "analytics" %}class="on"{% endif %} href="/seller/?tab=analytics"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Analitika</a>
-    <a {% if tab == "connect" %}class="on"{% endif %} href="/seller/?tab=connect"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Integratsiyalar</a>
-    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="logout"><button><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg>Chiqish</button></form>
+    <div class="shop"><div class="av">{{ s.shop_name|slice:":1" }}</div><div><b>{{ s.shop_name }}</b><small>{% t "{market} sotuvchisi" market=MARKET_NAME %}</small></div></div>
+    <a {% if tab == "home" %}class="on"{% endif %} href="/seller/?tab=home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>{% t "Bosh sahifa" %}</a>
+    <a {% if tab == "products" %}class="on"{% endif %} href="/seller/?tab=products"><svg class="i" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg>{% t "Mahsulotlar" %}</a>
+    <a {% if tab == "orders" %}class="on"{% endif %} href="/seller/?tab=orders"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>{% t "Buyurtmalar" %}</a>
+    <a {% if tab == "analytics" %}class="on"{% endif %} href="/seller/?tab=analytics"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>{% t "Analitika" %}</a>
+    <a {% if tab == "connect" %}class="on"{% endif %} href="/seller/?tab=connect"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>{% t "Integratsiyalar" %}</a>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="logout"><button><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg>{% t "Chiqish" %}</button></form>
   </aside>
 
   <div>
   {% if tab == "home" %}
-    <div style="margin-bottom:20px"><div class="h1">Xush kelibsiz, {{ s.name }}</div><div class="muted">Do'koningiz bo'yicha so'nggi 7 kun</div></div>
+    <div style="margin-bottom:20px"><div class="h1">{% t "Xush kelibsiz, {name}" name=s.name %}</div><div class="muted">{% t "Do'koningiz bo'yicha so'nggi 7 kun" %}</div></div>
     <section class="card2">
-      <h2>Savdo ko'rsatkichlari</h2><p class="sub">{{ stats.from }} — {{ stats.to }}</p>
+      <h2>{% t "Savdo ko'rsatkichlari" %}</h2><p class="sub">{{ stats.from }} — {{ stats.to }}</p>
       <div class="kpis">
-        <div class="kpi"><span>Sotilgan</span><b>{{ stats.items_sold }} <small>dona</small></b></div>
-        <div class="kpi"><span>Tushum</span><b>{{ stats.revenue|som }}</b></div>
-        <div class="kpi"><span>Komissiyadan keyin</span><b>{{ stats.net_revenue|som }}</b></div>
-        <div class="kpi"><span>Qaytarilgan</span><b>{{ stats.returns }}</b></div>
-        <div class="kpi"><span>O'rtacha baho</span><b>{{ stats.average_rating|default:"—" }}</b></div>
-        <div class="kpi"><span>Faol mahsulotlar</span><b>{{ stats.active_products }}</b></div>
+        <div class="kpi"><span>{% t "Sotilgan" %}</span><b>{{ stats.items_sold }} <small>{% t "dona" %}</small></b></div>
+        <div class="kpi"><span>{% t "Tushum" %}</span><b>{{ stats.revenue|som }}</b></div>
+        <div class="kpi"><span>{% t "Komissiyadan keyin" %}</span><b>{{ stats.net_revenue|som }}</b></div>
+        <div class="kpi"><span>{% t "Qaytarilgan" %}</span><b>{{ stats.returns }}</b></div>
+        <div class="kpi"><span>{% t "O'rtacha baho" %}</span><b>{{ stats.average_rating|default:"—" }}</b></div>
+        <div class="kpi"><span>{% t "Faol mahsulotlar" %}</span><b>{{ stats.active_products }}</b></div>
       </div>
-      <div class="chart">{% for d in stats.by_day %}<div>{% if d.revenue and stats.by_day|length <= 7 %}<em>{{ d.revenue|som }}</em>{% endif %}<i style="height:{{ d.revenue|pct:max_day }}%" title="{{ d.date }}: {{ d.revenue|som }} so'm"></i></div>{% endfor %}</div>
+      <div class="chart">{% for d in stats.by_day %}<div>{% if d.revenue and stats.by_day|length <= 7 %}<em>{{ d.revenue|som }}</em>{% endif %}<i style="height:{{ d.revenue|pct:max_day }}%" title="{{ d.date }}: {{ d.revenue|price }}"></i></div>{% endfor %}</div>
       <div class="axis">{% for d in stats.by_day %}<span>{% if stats.by_day|length <= 7 or forloop.counter0|divisibleby:5 %}{{ d.date|slice:"8:" }}.{{ d.date|slice:"5:7" }}{% endif %}</span>{% endfor %}</div>
     </section>
     <section class="card2">
       <div class="quick">
-        <a href="/seller/?tab=products"><svg class="i" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg><div><b>{{ stats.active_products }} ta mahsulot</b><div class="muted" style="font-size:13px">Narx va qoldiqni o'zgartirish</div></div></a>
-        <a href="/seller/?tab=orders"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><div><b>{{ stats.orders_count }} ta buyurtma</b><div class="muted" style="font-size:13px">Shu hafta</div></div></a>
-        <a href="/seller/?tab=analytics"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><div><b>Narx tahlili</b><div class="muted" style="font-size:13px">Boshqa sotuvchilar narxlari</div></div></a>
+        <a href="/seller/?tab=products"><svg class="i" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg><div><b>{% t "{n} ta mahsulot" n=stats.active_products %}</b><div class="muted" style="font-size:13px">{% t "Narx va qoldiqni o'zgartirish" %}</div></div></a>
+        <a href="/seller/?tab=orders"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><div><b>{% t "{n} ta buyurtma" n=stats.orders_count %}</b><div class="muted" style="font-size:13px">{% t "Shu hafta" %}</div></div></a>
+        <a href="/seller/?tab=analytics"><svg class="i" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><div><b>{% t "Narx tahlili" %}</b><div class="muted" style="font-size:13px">{% t "Boshqa sotuvchilar narxlari" %}</div></div></a>
       </div>
     </section>
     <section class="card2">
-      <h2>So'nggi buyurtmalar</h2><p class="sub"><a href="/seller/?tab=orders" style="color:var(--primary)">Barchasi</a></p>
-      <table class="t"><tr><th>№</th><th>Mahsulot</th><th>Sana</th><th class="n">Summa</th><th>Holat</th></tr>
-      {% for o in orders %}<tr><td class="muted">{{ o.id }}</td><td>{{ o.product.title_uz|truncatechars:40 }} × {{ o.quantity }}</td><td class="muted">{{ o.created_at|date:"d.m H:i" }}</td><td class="n">{{ o.total|som }} so'm</td><td><span class="pill {{ o.status }}">{% if o.status == "new" %}Yangi{% elif o.status == "delivered" %}Yetkazildi{% else %}Qaytarildi{% endif %}</span></td></tr>
-      {% empty %}<tr><td colspan="5" class="muted">Buyurtmalar yo'q.</td></tr>{% endfor %}
+      <h2>{% t "So'nggi buyurtmalar" %}</h2><p class="sub"><a href="/seller/?tab=orders" style="color:var(--primary)">{% t "Barchasi" %}</a></p>
+      <table class="t"><tr><th>№</th><th>{% t "Mahsulot" %}</th><th>{% t "Sana" %}</th><th class="n">{% t "Summa" %}</th><th>{% t "Holat" %}</th></tr>
+      {% for o in orders %}<tr><td class="muted">{{ o.id }}</td><td>{{ o.product.title|truncatechars:40 }} × {{ o.quantity }}</td><td class="muted">{{ o.created_at|date:"d.m H:i" }}</td><td class="n">{{ o.total|price }}</td><td><span class="pill {{ o.status }}">{% if o.status == "new" %}{% t "order:new" %}{% elif o.status == "delivered" %}{% t "Yetkazildi" %}{% else %}{% t "Qaytarildi" %}{% endif %}</span></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">{% t "Buyurtmalar yo'q." %}</td></tr>{% endfor %}
       </table>
     </section>
 
   {% elif tab == "products" %}
-    <div class="tabs-h"><div><div class="h1">Mahsulotlar</div><div class="muted">Narx, qoldiq va holatni shu yerda o'zgartiring. Ayt-Sot boti ham shu ma'lumotlarni yangilaydi.</div></div></div>
+    <div class="tabs-h"><div><div class="h1">{% t "Mahsulotlar" %}</div><div class="muted">{% t "Narx, qoldiq va holatni shu yerda o'zgartiring. Ayt-Sot boti ham shu ma'lumotlarni yangilaydi." %}</div></div></div>
     <section class="card2">
-      <table class="t"><tr><th>Mahsulot</th><th>Narx, so'm</th><th>Qoldiq</th><th>Holat</th><th class="n">Sotilgan</th><th></th></tr>
+      <table class="t"><tr><th>{% t "Mahsulot" %}</th><th>{% t "Narx, so'm" %}</th><th>{% t "Qoldiq" %}</th><th>{% t "Holat" %}</th><th class="n">{% t "Sotilgan" %}</th><th></th></tr>
       {% for p in products %}<tr>
-        <td><div class="pname">{% if p.photo %}<img class="pimg" src="{{ p.photo.url }}" alt="">{% else %}<span class="pimg"></span>{% endif %}<div>{% if p.status == "active" %}<a href="/p/{{ p.id }}/">{{ p.title_uz|truncatechars:40 }}</a>{% else %}{{ p.title_uz|truncatechars:40 }}{% endif %}<div class="muted" style="font-size:12px">{{ p.category.name_uz }}{% if p.source == "api" %} · <span class="pill bot">Ayt-Sot orqali</span>{% endif %}</div></div></div></td>
+        <td><div class="pname">{% if p.photo %}<img class="pimg" src="{{ p.photo.url }}" alt="">{% else %}<span class="pimg"></span>{% endif %}<div>{% if p.status == "active" %}<a href="/p/{{ p.id }}/">{{ p.title|truncatechars:40 }}</a>{% else %}{{ p.title|truncatechars:40 }}{% endif %}<div class="muted" style="font-size:12px">{{ p.category.name }}{% if p.source == "api" %} · <span class="pill bot">{% t "Ayt-Sot orqali" %}</span>{% endif %}</div></div></div></td>
         <td colspan="3"><form method="post" class="inl">{% csrf_token %}<input type="hidden" name="tab" value="products"><input type="hidden" name="pk" value="{{ p.id }}">
           <input class="num" name="price" value="{{ p.price }}" inputmode="numeric"><input class="sm" name="stock" value="{{ p.stock }}" inputmode="numeric">
-          <select name="status"><option value="active" {% if p.status == "active" %}selected{% endif %}>Sotuvda</option><option value="draft" {% if p.status == "draft" %}selected{% endif %}>Qoralama</option></select>
-          <button class="mini" name="action" value="update_product">Saqlash</button></form></td>
+          <select name="status"><option value="active" {% if p.status == "active" %}selected{% endif %}>{% t "Sotuvda" %}</option><option value="draft" {% if p.status == "draft" %}selected{% endif %}>{% t "Qoralama" %}</option></select>
+          <button class="mini" name="action" value="update_product">{% t "Saqlash" %}</button></form></td>
         <td class="n">{{ p.sold|default:0 }}</td>
-        <td><form method="post">{% csrf_token %}<input type="hidden" name="tab" value="products"><input type="hidden" name="pk" value="{{ p.id }}"><button class="mini ghost" name="action" value="remove_product" title="Sotuvdan olish">O'chirish</button></form></td>
-      </tr>{% empty %}<tr><td colspan="6" class="muted">Hali mahsulot yo'q. Ayt-Sot botiga rasm va ovozli xabar yuboring.</td></tr>{% endfor %}
+        <td><form method="post">{% csrf_token %}<input type="hidden" name="tab" value="products"><input type="hidden" name="pk" value="{{ p.id }}"><button class="mini ghost" name="action" value="remove_product" title="{% t "Sotuvdan olish" %}">{% t "O'chirish" %}</button></form></td>
+      </tr>{% empty %}<tr><td colspan="6" class="muted">{% t "Hali mahsulot yo'q. Ayt-Sot botiga rasm va ovozli xabar yuboring." %}</td></tr>{% endfor %}
       </table>
     </section>
 
   {% elif tab == "orders" %}
-    <div class="tabs-h"><div><div class="h1">Buyurtmalar</div><div class="muted">Holatni o'zgartiring: yetkazilgan va qaytarilganlar analitikaga tushadi</div></div></div>
+    <div class="tabs-h"><div><div class="h1">{% t "Buyurtmalar" %}</div><div class="muted">{% t "Holatni o'zgartiring: yetkazilgan va qaytarilganlar analitikaga tushadi" %}</div></div></div>
     <section class="card2">
-      <table class="t"><tr><th>№</th><th>Mahsulot</th><th>Xaridor</th><th>Sana</th><th class="n">Summa</th><th>Holat</th></tr>
-      {% for o in orders %}<tr><td class="muted">{{ o.id }}</td><td>{{ o.product.title_uz|truncatechars:34 }} × {{ o.quantity }}</td>
-        <td>{{ o.buyer_name|default:"Xaridor" }}{% if o.buyer %}<div class="muted" style="font-size:12px">{{ o.buyer.phone }}</div>{% endif %}</td>
-        <td class="muted">{{ o.created_at|date:"d.m H:i" }}</td><td class="n">{{ o.total|som }} so'm</td>
+      <table class="t"><tr><th>№</th><th>{% t "Mahsulot" %}</th><th>{% t "Xaridor" %}</th><th>{% t "Sana" %}</th><th class="n">{% t "Summa" %}</th><th>{% t "Holat" %}</th></tr>
+      {% for o in orders %}<tr><td class="muted">{{ o.id }}</td><td>{{ o.product.title|truncatechars:34 }} × {{ o.quantity }}</td>
+        <td>{% if o.buyer_name %}{{ o.buyer_name }}{% else %}{% t "Xaridor" %}{% endif %}{% if o.buyer %}<div class="muted" style="font-size:12px">{{ o.buyer.phone }}</div>{% endif %}</td>
+        <td class="muted">{{ o.created_at|date:"d.m H:i" }}</td><td class="n">{{ o.total|price }}</td>
         <td><form method="post" class="inl">{% csrf_token %}<input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="order_status"><input type="hidden" name="pk" value="{{ o.id }}">
-          <select name="status" onchange="this.form.submit()"><option value="new" {% if o.status == "new" %}selected{% endif %}>Yangi</option><option value="delivered" {% if o.status == "delivered" %}selected{% endif %}>Yetkazildi</option><option value="returned" {% if o.status == "returned" %}selected{% endif %}>Qaytarildi</option></select></form></td></tr>
-      {% empty %}<tr><td colspan="6" class="muted">Buyurtmalar yo'q.</td></tr>{% endfor %}
+          <select name="status" onchange="this.form.submit()"><option value="new" {% if o.status == "new" %}selected{% endif %}>{% t "order:new" %}</option><option value="delivered" {% if o.status == "delivered" %}selected{% endif %}>{% t "Yetkazildi" %}</option><option value="returned" {% if o.status == "returned" %}selected{% endif %}>{% t "Qaytarildi" %}</option></select></form></td></tr>
+      {% empty %}<tr><td colspan="6" class="muted">{% t "Buyurtmalar yo'q." %}</td></tr>{% endfor %}
       </table>
     </section>
 
   {% elif tab == "analytics" %}
-    <div class="tabs-h"><div><div class="h1">Analitika</div><div class="muted">{{ stats.from }} — {{ stats.to }}</div></div>
-      <div class="seg"><a {% if period == "day" %}class="on"{% endif %} href="?tab=analytics&period=day">Bugun</a><a {% if period == "week" %}class="on"{% endif %} href="?tab=analytics&period=week">7 kun</a><a {% if period == "month" %}class="on"{% endif %} href="?tab=analytics&period=month">30 kun</a></div></div>
+    <div class="tabs-h"><div><div class="h1">{% t "Analitika" %}</div><div class="muted">{{ stats.from }} — {{ stats.to }}</div></div>
+      <div class="seg"><a {% if period == "day" %}class="on"{% endif %} href="?tab=analytics&period=day">{% t "Bugun" %}</a><a {% if period == "week" %}class="on"{% endif %} href="?tab=analytics&period=week">{% t "7 kun" %}</a><a {% if period == "month" %}class="on"{% endif %} href="?tab=analytics&period=month">{% t "30 kun" %}</a></div></div>
     <section class="card2">
-      <h2>Savdo</h2><p class="sub">{{ stats.summary_uz }}</p>
+      <h2>{% t "Savdo" %}</h2><p class="sub">{{ stats|loc:"summary" }}</p>
       <div class="kpis">
-        <div class="kpi"><span>Sotilgan</span><b>{{ stats.items_sold }} <small>dona</small></b></div>
-        <div class="kpi"><span>Tushum</span><b>{{ stats.revenue|som }}</b></div>
-        <div class="kpi"><span>Komissiyadan keyin</span><b>{{ stats.net_revenue|som }}</b></div>
-        <div class="kpi"><span>Qaytarilgan</span><b>{{ stats.returns }}</b></div>
-        <div class="kpi"><span>O'rtacha baho</span><b>{{ stats.average_rating|default:"—" }}</b></div>
-        <div class="kpi"><span>Faol mahsulotlar</span><b>{{ stats.active_products }}</b></div>
+        <div class="kpi"><span>{% t "Sotilgan" %}</span><b>{{ stats.items_sold }} <small>{% t "dona" %}</small></b></div>
+        <div class="kpi"><span>{% t "Tushum" %}</span><b>{{ stats.revenue|som }}</b></div>
+        <div class="kpi"><span>{% t "Komissiyadan keyin" %}</span><b>{{ stats.net_revenue|som }}</b></div>
+        <div class="kpi"><span>{% t "Qaytarilgan" %}</span><b>{{ stats.returns }}</b></div>
+        <div class="kpi"><span>{% t "O'rtacha baho" %}</span><b>{{ stats.average_rating|default:"—" }}</b></div>
+        <div class="kpi"><span>{% t "Faol mahsulotlar" %}</span><b>{{ stats.active_products }}</b></div>
       </div>
-      <div class="chart">{% for d in stats.by_day %}<div>{% if d.revenue and stats.by_day|length <= 7 %}<em>{{ d.revenue|som }}</em>{% endif %}<i style="height:{{ d.revenue|pct:max_day }}%" title="{{ d.date }}: {{ d.revenue|som }} so'm"></i></div>{% endfor %}</div>
+      <div class="chart">{% for d in stats.by_day %}<div>{% if d.revenue and stats.by_day|length <= 7 %}<em>{{ d.revenue|som }}</em>{% endif %}<i style="height:{{ d.revenue|pct:max_day }}%" title="{{ d.date }}: {{ d.revenue|price }}"></i></div>{% endfor %}</div>
       <div class="axis">{% for d in stats.by_day %}<span>{% if stats.by_day|length <= 7 or forloop.counter0|divisibleby:5 %}{{ d.date|slice:"8:" }}.{{ d.date|slice:"5:7" }}{% endif %}</span>{% endfor %}</div>
     </section>
     <section class="card2">
-      <h2>Eng ko'p sotilganlar</h2><p class="sub">Tanlangan davr bo'yicha</p>
-      <table class="t"><tr><th>Mahsulot</th><th class="n">Sotildi</th><th class="n">Tushum</th></tr>
-      {% for t in stats.top_products %}<tr><td>{{ t.title }}</td><td class="n">{{ t.sold }} dona</td><td class="n">{{ t.revenue|som }} so'm</td></tr>{% empty %}<tr><td colspan="3" class="muted">Bu davrda savdo yo'q.</td></tr>{% endfor %}
+      <h2>{% t "Eng ko'p sotilganlar" %}</h2><p class="sub">{% t "Tanlangan davr bo'yicha" %}</p>
+      <table class="t"><tr><th>{% t "Mahsulot" %}</th><th class="n">{% t "Sotildi" %}</th><th class="n">{% t "Tushum" %}</th></tr>
+      {% for t in stats.top_products %}<tr><td>{{ t|loc:"title" }}</td><td class="n">{% t "{n} dona" n=t.sold %}</td><td class="n">{{ t.revenue|price }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">{% t "Bu davrda savdo yo'q." %}</td></tr>{% endfor %}
       </table>
     </section>
     <section class="card2">
-      <h2>Narx tahlili</h2><p class="sub">Boshqa sotuvchilarning o'xshash mahsulotlari bilan solishtirish</p>
-      <table class="t"><tr><th>Mahsulot</th><th class="n">Sizning narx</th><th class="n">Bozor oralig'i</th><th class="n">O'rtacha</th><th>Baho</th></tr>
-      {% for p, m in prices %}<tr><td>{{ p.title_uz|truncatechars:40 }}<div class="muted" style="font-size:12px">{{ m.count }} ta o'xshash mahsulot</div></td><td class="n">{{ p.price|som }}</td>
+      <h2>{% t "Narx tahlili" %}</h2><p class="sub">{% t "Boshqa sotuvchilarning o'xshash mahsulotlari bilan solishtirish" %}</p>
+      <table class="t"><tr><th>{% t "Mahsulot" %}</th><th class="n">{% t "Sizning narx" %}</th><th class="n">{% t "Bozor oralig'i" %}</th><th class="n">{% t "O'rtacha" %}</th><th>{% t "Baho" %}</th></tr>
+      {% for p, m in prices %}<tr><td>{{ p.title|truncatechars:40 }}<div class="muted" style="font-size:12px">{% t "{n} ta o'xshash mahsulot" n=m.count %}</div></td><td class="n">{{ p.price|som }}</td>
         <td class="n">{% if m.min %}{{ m.min|som }} – {{ m.max|som }}{% else %}—{% endif %}</td><td class="n">{{ m.median|default:0|som }}</td>
-        <td>{% if m.position == "low" %}<span class="pos low">Arzonroq</span>{% elif m.position == "high" %}<span class="pos high">Qimmatroq</span>{% elif m.position %}<span class="pos middle">Bozor o'rtasida</span>{% endif %}</td></tr>
-      {% empty %}<tr><td colspan="5" class="muted">Faol mahsulotlar yo'q.</td></tr>{% endfor %}
+        <td>{% if m.position == "low" %}<span class="pos low">{% t "Arzonroq" %}</span>{% elif m.position == "high" %}<span class="pos high">{% t "Qimmatroq" %}</span>{% elif m.position %}<span class="pos middle">{% t "Bozor o'rtasida" %}</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">{% t "Faol mahsulotlar yo'q." %}</td></tr>{% endfor %}
       </table>
     </section>
 
   {% elif tab == "connect" %}
-    <div class="tabs-h"><div><div class="h1">Integratsiyalar</div><div class="muted">Do'koningizni Ayt-Sot botiga ulang</div></div></div>
+    <div class="tabs-h"><div><div class="h1">{% t "Integratsiyalar" %}</div><div class="muted">{% t "Do'koningizni Ayt-Sot botiga ulang" %}</div></div></div>
     <section class="card2">
       <div class="connect">
         <div>
-          <h2>Ayt-Sot integratsiyasi</h2><p class="sub">Mahsulotlarni Telegram orqali ovoz va rasm bilan qo'shing</p>
-          <div class="key"><code id="tok">{{ s.api_token }}</code><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('tok').textContent);this.textContent='Nusxalandi'">Nusxalash</button></div>
+          <h2>{% t "Ayt-Sot integratsiyasi" %}</h2><p class="sub">{% t "Mahsulotlarni Telegram orqali ovoz va rasm bilan qo'shing" %}</p>
+          <div class="key"><code id="tok">{{ s.api_token }}</code><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('tok').textContent);this.textContent='{% t "Nusxalandi" %}'">{% t "Nusxalash" %}</button></div>
           <div class="linkrow">
-            {% if s.telegram_chat_id %}<span class="ok"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m5 12 5 5 9-10"/></svg>Telegram ulangan</span>{% else %}<span class="muted">Telegram hali ulanmagan</span>{% endif %}
-            <form method="post">{% csrf_token %}<input type="hidden" name="tab" value="connect"><input type="hidden" name="action" value="regenerate"><button>Kalitni yangilash</button></form>
+            {% if s.telegram_chat_id %}<span class="ok"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m5 12 5 5 9-10"/></svg>{% t "Telegram ulangan" %}</span>{% else %}<span class="muted">{% t "Telegram hali ulanmagan" %}</span>{% endif %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="tab" value="connect"><input type="hidden" name="action" value="regenerate"><button>{% t "Kalitni yangilash" %}</button></form>
           </div>
         </div>
         <ol class="steps">
-          <li>API kalitni nusxalang</li>
-          <li>Telegramda Ayt-Sot botini oching va «Marketplace ulash» → {{ MARKET_NAME }} ni tanlang</li>
-          <li>Kalitni botga yuboring. Endi mahsulot qo'shish uchun rasm va ovozli xabar kifoya</li>
+          <li>{% t "API kalitni nusxalang" %}</li>
+          <li>{% t "Telegramda Ayt-Sot botini oching va «Marketplace ulash» → {market} ni tanlang" market=MARKET_NAME %}</li>
+          <li>{% t "Kalitni botga yuboring. Endi mahsulot qo'shish uchun rasm va ovozli xabar kifoya" %}</li>
         </ol>
       </div>
     </section>

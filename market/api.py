@@ -126,7 +126,7 @@ def me(request):
 @api(["GET"])
 def categories(request):
     return J({"categories": [
-        {"id": c.id, "slug": c.slug, "name_uz": c.name_uz, "name_ru": c.name_ru,
+        {"id": c.id, "slug": c.slug, "name_uz": c.name_uz, "name_ru": c.name_ru, "name_en": c.name_en,
          "fee_percent": c.fee_percent, "attributes": c.attributes}
         for c in Category.objects.all()
     ]})
@@ -163,8 +163,9 @@ def products(request):
 
     p = Product(
         seller=request.seller, category=cat,
-        title_uz=d["title_uz"][:200], title_ru=(d.get("title_ru") or "")[:200],
+        title_uz=d["title_uz"][:200], title_ru=(d.get("title_ru") or "")[:200], title_en=(d.get("title_en") or "")[:200],
         description_uz=d.get("description_uz", ""), description_ru=d.get("description_ru", ""),
+        description_en=d.get("description_en", ""),
         attributes=attrs, price=price, stock=stock if stock is not None else 1,
         status=status, source="api",
     )
@@ -196,7 +197,7 @@ def product_detail(request, pk):
         photo = _photo_from(request, d)
     except ValueError as e:
         return err(str(e))
-    for key in ("title_uz", "title_ru", "description_uz", "description_ru"):
+    for key in ("title_uz", "title_ru", "title_en", "description_uz", "description_ru", "description_en"):
         if key in d:
             setattr(p, key, d[key] or "")
     if "attributes" in d:

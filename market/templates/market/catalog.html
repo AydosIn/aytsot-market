@@ -1,5 +1,6 @@
 {% extends "market/base.html" %}
-{% block title %}Katalog: {{ MARKET_NAME }}{% endblock %}
+{% load market_tags %}
+{% block title %}{% t "Katalog" %}: {{ MARKET_NAME }}{% endblock %}
 {% block style %}
   .cats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 48px; }
   .cat { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; background: var(--gray); display: block; }
@@ -10,6 +11,6 @@
   @media (max-width: 800px) { .cats-grid { grid-template-columns: repeat(2, 1fr); } }
 {% endblock %}
 {% block content %}
-<h1 class="section-title">Katalog</h1>
-<div class="cats-grid">{% for c, cover in cats %}<a class="cat" href="/c/{{ c.slug }}/">{% if cover %}<img src="{{ cover.photo.url }}" alt="">{% endif %}<span>{{ c.name_uz }}<small>{{ c.n }} ta mahsulot</small></span></a>{% endfor %}</div>
+<h1 class="section-title">{% t "Katalog" %}</h1>
+<div class="cats-grid">{% for c, cover in cats %}<a class="cat" href="/c/{{ c.slug }}/">{% if cover %}<img src="{{ cover.photo.url }}" alt="">{% endif %}<span>{{ c.name }}<small>{% t "{n} ta mahsulot" n=c.n %}</small></span></a>{% endfor %}</div>
 {% endblock %}

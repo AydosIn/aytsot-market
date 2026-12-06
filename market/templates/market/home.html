@@ -1,5 +1,6 @@
 {% extends "market/base.html" %}
-{% block title %}{% if current %}{{ current.name_uz }}: {% endif %}{{ MARKET_NAME }}: onlayn do'kon{% endblock %}
+{% load market_tags %}
+{% block title %}{% if current %}{{ current.name }}: {% endif %}{{ MARKET_NAME }}: {% t "onlayn do'kon" %}{% endblock %}
 {% block style %}
   .banner { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; height: 320px; border-radius: 16px; overflow: hidden; margin-top: 4px;
     background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 55%, #ff7ad9) 0%, var(--primary) 45%, color-mix(in srgb, var(--primary) 70%, #000) 100%); color: #fff; }
@@ -33,29 +34,29 @@
   <a class="banner" href="/seller/">
     <div class="txt">
       <span class="kicker">Ayt-Sot × {{ MARKET_NAME }}</span>
-      <h2>Ovoz bilan ayting, biz sotuvga chiqaramiz</h2>
-      <p>Mahsulot rasmini va ovozli xabarni Telegramga yuboring: 30 soniyada {{ MARKET_NAME }}da tayyor e'lon.</p>
-      <span class="btn">Sotuvchi bo'lish</span>
+      <h2>{% t "Ovoz bilan ayting, biz sotuvga chiqaramiz" %}</h2>
+      <p>{% t "Mahsulot rasmini va ovozli xabarni Telegramga yuboring: 30 soniyada {market}da tayyor e'lon." market=MARKET_NAME %}</p>
+      <span class="btn">{% t "Sotuvchi bo'lish" %}</span>
     </div>
     <div class="pics">{% for b in banner %}<img src="{{ b.photo.url }}" alt="">{% endfor %}</div>
   </a>
   <div class="dots"><i></i><i></i><i></i><i></i></div>
 
   {% for title, slug, items in sections %}
-    <h2 class="section-title">{% if slug %}<a href="/c/{{ slug }}/">{{ title }} <svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>{% else %}{{ title }}{% if forloop.first %}<span class="live"><i></i>jonli</span>{% endif %}{% endif %}</h2>
+    <h2 class="section-title">{% if slug %}<a href="/c/{{ slug }}/">{{ title }} <svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>{% else %}{{ title }}{% if forloop.first %}<span class="live"><i></i>{% t "jonli" %}</span>{% endif %}{% endif %}</h2>
     <div class="grid row">{% for p in items %}{% include "market/_card.html" %}{% endfor %}</div>
   {% endfor %}
 {% else %}
-  {% if current %}<div class="crumbs"><a href="/">Bosh sahifa</a> / {{ current.name_uz }}</div>{% endif %}
-  <h1 class="page-h">{% if q %}«{{ q }}» so'rovi bo'yicha{% else %}{{ current.name_uz }}{% endif %}</h1>
+  {% if current %}<div class="crumbs"><a href="/">{% t "Bosh sahifa" %}</a> / {{ current.name }}</div>{% endif %}
+  <h1 class="page-h">{% if q %}{% t "«{q}» so'rovi bo'yicha" q=q %}{% else %}{{ current.name }}{% endif %}</h1>
   {% if current %}
   <div class="sort">
-    <a class="{% if sort == 'new' %}on{% endif %}" href="?sort=new">Yangilari</a>
-    <a class="{% if sort == 'cheap' %}on{% endif %}" href="?sort=cheap">Arzonroq</a>
-    <a class="{% if sort == 'expensive' %}on{% endif %}" href="?sort=expensive">Qimmatroq</a>
+    <a class="{% if sort == 'new' %}on{% endif %}" href="?sort=new">{% t "Yangilari" %}</a>
+    <a class="{% if sort == 'cheap' %}on{% endif %}" href="?sort=cheap">{% t "Arzonroq" %}</a>
+    <a class="{% if sort == 'expensive' %}on{% endif %}" href="?sort=expensive">{% t "Qimmatroq" %}</a>
   </div>
-  {% else %}<p class="muted" style="margin:0 0 24px">{{ products|length }} ta mahsulot topildi</p>{% endif %}
-  <div class="grid">{% for p in products %}{% include "market/_card.html" %}{% empty %}<p class="muted">Hech narsa topilmadi.</p>{% endfor %}</div>
+  {% else %}<p class="muted" style="margin:0 0 24px">{% t "{n} ta mahsulot topildi" n=products|length %}</p>{% endif %}
+  <div class="grid">{% for p in products %}{% include "market/_card.html" %}{% empty %}<p class="muted">{% t "Hech narsa topilmadi." %}</p>{% endfor %}</div>
 {% endif %}
 {% endblock %}
 {% block script %}
@@ -70,7 +71,7 @@
       el.classList.add("flash");
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       const t = document.createElement("div");
-      t.className = "toast"; t.innerHTML = "<i></i>Yangi mahsulot sotuvga chiqdi";
+      t.className = "toast"; t.innerHTML = "<i></i>{% t "Yangi mahsulot sotuvga chiqdi" %}";
       document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
     }
   }

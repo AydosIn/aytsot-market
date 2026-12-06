@@ -25,6 +25,7 @@ Reset the demo data before the pitch: open `/demo/reset/?key=<RESET_KEY>`.
 Env vars: `DATABASE_URL` (or `POSTGRES_URL`), `RESET_KEY`, `MARKET_NAME`, `MARKET_SLUG`, `MARKET_ACCENT`, `DEMO_TOKEN`, `TELEGRAM_BOT_TOKEN` (market sends order messages), `PUBLIC_URL`, `DEBUG`, `SECRET_KEY`.
 
 ## Pages
+Every page comes in Uzbek, Russian and English: the switch is in the top bar, and each visitor's choice stays in their own session. Interface text lives in `market/i18n.py` (one entry per phrase: Uzbek key → Russian, English).
 - `/` storefront: refreshes on its own when the bot adds a product, and highlights the new one
 - `/p/<id>/` product page with a working **Sotib olish** (buy) button, which notifies the seller
 - `/seller/` seller cabinet: API key to paste into the bot, weekly stats, products, orders

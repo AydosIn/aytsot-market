@@ -4,6 +4,7 @@ from django.urls import path, re_path
 from django.views.static import serve
 
 from market import api, shop, views
+from market.i18n import set_language
 
 urlpatterns = [
     # Storefront
@@ -24,6 +25,7 @@ urlpatterns = [
     path("latest.json", views.latest, name="latest"),
     path("seller/", views.seller, name="seller"),
     path("credits/", views.credits, name="credits"),
+    path("lang/<str:code>/", set_language, name="set_language"),
     path("files/<path:name>", views.stored_file, name="stored_file"),
     path("demo/reset/", views.demo_reset, name="demo_reset"),
     path("admin/", admin.site.urls),

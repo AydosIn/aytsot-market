@@ -5,6 +5,8 @@ from django.db import models
 from django.db.models import Avg, Sum
 from django.utils import timezone
 
+from .i18n import get_lang
+
 
 def new_token():
     return secrets.token_urlsafe(24)
@@ -27,6 +29,7 @@ class Category(models.Model):
     slug = models.SlugField(unique=True)
     name_uz = models.CharField(max_length=80)
     name_ru = models.CharField(max_length=80)
+    name_en = models.CharField(max_length=80, blank=True)
     icon = models.CharField(max_length=8, default="🛍")
     tint = models.CharField(max_length=9, default="#f1f5f9")
     fee_percent = models.PositiveSmallIntegerField(default=12)
@@ -41,6 +44,12 @@ class Category(models.Model):
     def __str__(self):
         return self.name_uz
 
+    @property
+    def name(self):
+        """Name in the visitor's language (falls back to Uzbek)."""
+        lang = get_lang()
+        return (self.name_ru if lang == "ru" else self.name_en if lang == "en" else "") or self.name_uz
+
 
 class Product(models.Model):
     DRAFT, ACTIVE, REMOVED = "draft", "active", "removed"
@@ -50,8 +59,10 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     title_uz = models.CharField(max_length=200)
     title_ru = models.CharField(max_length=200, blank=True)
+    title_en = models.CharField(max_length=200, blank=True)
     description_uz = models.TextField(blank=True)
     description_ru = models.TextField(blank=True)
+    description_en = models.TextField(blank=True)
     attributes = models.JSONField(default=dict, blank=True)
     price = models.PositiveIntegerField(help_text="In soums")
     old_price = models.PositiveIntegerField(null=True, blank=True, help_text="Crossed-out price before discount")
@@ -71,6 +82,17 @@ class Product(models.Model):
     @property
     def sold_count(self):
         return self.orders.exclude(status=Order.RETURNED).aggregate(s=Sum("quantity"))["s"] or 0
+
+    @property
+    def title(self):
+        """Title in the visitor's language (falls back to Uzbek)."""
+        lang = get_lang()
+        return (self.title_ru if lang == "ru" else self.title_en if lang == "en" else "") or self.title_uz
+
+    @property
+    def description(self):
+        lang = get_lang()
+        return (self.description_ru if lang == "ru" else self.description_en if lang == "en" else "") or self.description_uz
 
     @property
     def discount(self):

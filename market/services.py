@@ -28,9 +28,12 @@ def product_json(p, request=None):
         "id": p.id,
         "title_uz": p.title_uz,
         "title_ru": p.title_ru,
+        "title_en": p.title_en,
         "description_uz": p.description_uz,
         "description_ru": p.description_ru,
-        "category": {"slug": p.category.slug, "name_uz": p.category.name_uz, "name_ru": p.category.name_ru},
+        "description_en": p.description_en,
+        "category": {"slug": p.category.slug, "name_uz": p.category.name_uz, "name_ru": p.category.name_ru,
+                     "name_en": p.category.name_en},
         "attributes": p.attributes,
         "price": p.price,
         "stock": p.stock,
@@ -62,6 +65,7 @@ def order_json(o):
 PERIODS = {"day": 1, "week": 7, "month": 30}
 PERIOD_UZ = {"day": "Bugun", "week": "Bu hafta", "month": "Bu oy"}
 PERIOD_RU = {"day": "Сегодня", "week": "За неделю", "month": "За месяц"}
+PERIOD_EN = {"day": "Today", "week": "This week", "month": "This month"}
 
 
 def analytics(seller, period="week"):
@@ -82,12 +86,14 @@ def analytics(seller, period="week"):
     rating = reviews.aggregate(a=Avg("rating"))["a"] or all_reviews.aggregate(a=Avg("rating"))["a"]
 
     top = (
-        sold.values("product_id", "product__title_uz")
+        sold.values("product_id", "product__title_uz", "product__title_ru", "product__title_en")
         .annotate(sold=Sum("quantity"), revenue=Sum("total"))
         .order_by("-sold", "-revenue")[:5]
     )
     top_products = [
-        {"id": t["product_id"], "title": t["product__title_uz"], "sold": t["sold"], "revenue": t["revenue"]}
+        {"id": t["product_id"], "title": t["product__title_uz"], "title_uz": t["product__title_uz"],
+         "title_ru": t["product__title_ru"] or t["product__title_uz"], "title_en": t["product__title_en"] or t["product__title_uz"],
+         "sold": t["sold"], "revenue": t["revenue"]}
         for t in top
     ]
 
@@ -108,11 +114,17 @@ def analytics(seller, period="week"):
         f"{PERIOD_RU.get(period, 'За неделю')} на {settings.MARKET_NAME} продано {items} шт. "
         f"на {som(revenue)} сум (после комиссии {som(revenue - fees)} сум)."
     )
+    summary_en = (
+        f"{PERIOD_EN.get(period, 'This week')} you sold {items} item{'' if items == 1 else 's'} on {settings.MARKET_NAME} "
+        f"for {som(revenue)} soums ({som(revenue - fees)} soums after fees)."
+    )
     if best:
         summary_uz += f" Eng yaxshi mahsulot: {best['title']} ({best['sold']} ta)."
-        summary_ru += f" Лучший товар: {best['title']} ({best['sold']} шт.)."
+        summary_ru += f" Лучший товар: {best['title_ru']} ({best['sold']} шт.)."
+        summary_en += f" Best seller: {best['title_en']} ({best['sold']} sold)."
     summary_uz += f" Qaytarilgan: {returns} ta. O'rtacha baho: {rating_txt}."
     summary_ru += f" Возвратов: {returns}. Средняя оценка: {rating_txt}."
+    summary_en += f" Returns: {returns}. Average rating: {rating_txt}."
 
     return {
         "marketplace": settings.MARKET_NAME,
@@ -133,6 +145,7 @@ def analytics(seller, period="week"):
         "by_day": by_day,
         "summary_uz": summary_uz,
         "summary_ru": summary_ru,
+        "summary_en": summary_en,
     }
 
 
@@ -171,10 +184,11 @@ def similar(category=None, q="", price=None, exclude_seller=None, limit=10):
     prices = sorted(p.price for p in items)
 
     result = {"count": len(items), "min": None, "max": None, "median": None, "average": None,
-              "your_price": price, "position": None, "hint_uz": None, "hint_ru": None, "items": []}
+              "your_price": price, "position": None, "hint_uz": None, "hint_ru": None, "hint_en": None, "items": []}
     if not prices:
         result["hint_uz"] = "O'xshash mahsulotlar topilmadi."
         result["hint_ru"] = "Похожих товаров не найдено."
+        result["hint_en"] = "No similar products found."
         return result
 
     lo, hi = prices[0], prices[-1]
@@ -182,18 +196,20 @@ def similar(category=None, q="", price=None, exclude_seller=None, limit=10):
     result.update(min=lo, max=hi, median=med, average=int(statistics.mean(prices)))
     hint_uz = f"O'xshash mahsulotlar {som(lo)} – {som(hi)} so'm oralig'ida sotilmoqda (o'rtacha {som(med)} so'm)."
     hint_ru = f"Похожие товары продаются за {som(lo)} – {som(hi)} сум (медиана {som(med)} сум)."
+    hint_en = f"Similar products sell for {som(lo)} – {som(hi)} soums (median {som(med)} soums)."
     if price:
         q1, q3 = (statistics.quantiles(prices, n=4)[0], statistics.quantiles(prices, n=4)[2]) if len(prices) >= 4 else (lo, hi)
         if price < q1:
-            pos, uz, ru = "low", "arzonroq", "дешевле рынка"
+            pos, uz, ru, en = "low", "arzonroq", "дешевле рынка", "below the market"
         elif price > q3:
-            pos, uz, ru = "high", "qimmatroq", "дороже рынка"
+            pos, uz, ru, en = "high", "qimmatroq", "дороже рынка", "above the market"
         else:
-            pos, uz, ru = "middle", "bozor o'rtasida, yaxshi narx", "в середине рынка, хорошая цена"
+            pos, uz, ru, en = "middle", "bozor o'rtasida, yaxshi narx", "в середине рынка, хорошая цена", "mid-market, a good price"
         result["position"] = pos
         hint_uz += f" Sizning narxingiz {som(price)} so'm — {uz}."
         hint_ru += f" Ваша цена {som(price)} сум — {ru}."
-    result["hint_uz"], result["hint_ru"] = hint_uz, hint_ru
+        hint_en += f" Your price of {som(price)} soums is {en}."
+    result["hint_uz"], result["hint_ru"], result["hint_en"] = hint_uz, hint_ru, hint_en
 
     ranked = sorted(items, key=lambda p: -p.sold_count)[:limit]
     result["items"] = [
