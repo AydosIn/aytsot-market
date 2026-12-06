@@ -14,6 +14,8 @@ urlpatterns = [
     path("latest.json", views.latest, name="latest"),
     path("seller/", views.seller, name="seller"),
     path("credits/", views.credits, name="credits"),
+    path("files/<path:name>", views.stored_file, name="stored_file"),
+    path("demo/reset/", views.demo_reset, name="demo_reset"),
     path("admin/", admin.site.urls),
     # Seller API (used by the Ayt-Sot bot)
     path("api/v1/me", api.me),

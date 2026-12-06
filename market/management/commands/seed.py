@@ -7,7 +7,6 @@ reviews, and the demo seller "Malika tikuvchilik" whose API token is
 settings.DEMO_TOKEN (default: demo-<market>-token).
 """
 import random
-import shutil
 import zlib
 from datetime import timedelta
 from pathlib import Path
@@ -17,7 +16,7 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from market.models import Category, Order, Product, Review, Seller
+from market.models import Category, Order, Product, Review, Seller, StoredFile
 
 IMAGES = Path(settings.BASE_DIR) / "seed_images"  # seed_images/<key>/*.jpg
 
@@ -139,7 +138,7 @@ class Command(BaseCommand):
         Product.objects.all().delete()
         Seller.objects.all().delete()
         Category.objects.all().delete()
-        shutil.rmtree(settings.MEDIA_ROOT / "products", ignore_errors=True)
+        StoredFile.objects.filter(name__startswith="products/").delete()
 
         photo_pools, used = {}, {}
         for d in sorted(IMAGES.glob("*/")):
